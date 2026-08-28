@@ -1,0 +1,23 @@
+\begin{table}[!htbp]
+\centering
+\caption[The decomposition against the stopping date]{The primary contrast and the two steps of \eqref{eq:delta-decomp} restruck on the first $T$ rebalances, pooled over the five neural objectives at the traded decile under inverse-volatility sizing. August 2024 is the family book's last peak before the episode of \Cref{sec:rob-drawdown} and is shown as a landmark, not as an alternative headline: it is located from the outcome, and the statement the section makes rests on the whole sweep. The figure in parentheses is the ratio of the estimate to its pooled HAC delta-method standard error, carried as a gauge of how sharply each step is resolved; following \Cref{sec:data-inference} no test is attached to a truncation. The break-even row restrikes the base-case net return of \Cref{tab:capacity} and holds the impact charge at its full-sample value.}
+\label{tab:endpoint-sensitivity}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+& & \textbf{Aug 2024} & \textbf{Mar 2025} & \textbf{Full sample} \\
+& & $T=257$ & $T=264$ & $T=272$ \\
+\midrule
+Gross  & $\Delta^{\text{repr}}$ & $+0.402$ (4.27) & $+0.394$ (4.39) & $+0.370$ (4.46) \\
+       & $\Delta^{\text{scale}}$ & $+0.190$ (1.83) & $+0.193$ (1.94) & $+0.224$ (2.32) \\
+       & $\Delta^{\text{shape}}$ & $+0.212$ (3.56) & $+0.201$ (3.49) & $+0.146$ (2.09) \\
+\midrule
+Net    & $\Delta^{\text{repr}}$ & $+0.334$ (3.81) & $+0.326$ (3.87) & $+0.307$ (3.92) \\
+       & $\Delta^{\text{scale}}$ & $+0.162$ (1.64) & $+0.162$ (1.70) & $+0.188$ (2.03) \\
+       & $\Delta^{\text{shape}}$ & $+0.171$ (3.13) & $+0.163$ (3.08) & $+0.119$ (1.93) \\
+\midrule
+Capital & Break-even & \$193 million & \$171 million & \$140 million \\
+\bottomrule
+\end{tabular}
+\end{table}

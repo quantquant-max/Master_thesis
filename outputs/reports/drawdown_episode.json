@@ -1,0 +1,20 @@
+{
+  "gross": {
+    "peak": "2024-09",
+    "trough": "2025-08",
+    "depth": -0.3891087426069174,
+    "months": 11,
+    "recovered": null,
+    "corr_episode": 0.7910250780603928,
+    "corr_full": 0.7896500460857745
+  },
+  "net": {
+    "peak": "2024-09",
+    "trough": "2025-10",
+    "depth": -0.4178458602029034,
+    "months": 13,
+    "recovered": null,
+    "corr_episode": 0.7715252967271226,
+    "corr_full": 0.7858830548107261
+  }
+}

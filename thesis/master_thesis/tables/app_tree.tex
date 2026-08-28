@@ -1,0 +1,52 @@
+\begin{table}[!htbp]
+\centering
+\caption[Gradient-boosted control: configuration and invariance audit]{\textbf{Resolved configuration of the gradient-boosted control, and how exactly its two arms agree.} Panel A is the configuration as resolved at run time. \texttt{max\_bin} is not set, so the library default of $256$ applies; with \texttt{tree\_method} at \texttt{hist} that is the histogram resolution \Cref{sec:meth-tree} identifies as one of the two channels through which a monotone re-encoding could still reach a threshold-splitting learner. Panel B compares the two fitted arms field by field across all $214$ trees of each of the five seeds, taken from the final fold, which is the fit the run retains. Split thresholds are expressed in the units of whichever encoding produced them and so must differ; everything that determines a prediction does not.}
+\label{tab:app-tree}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\makebox[\textwidth][l]{%
+\begin{tabular}{@{}ll@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textbf{Panel A. Resolved configuration}} \\
+\addlinespace[0.2em]
+\textbf{Setting} & \textbf{Value} \\
+\midrule
+\texttt{objective} & \texttt{rank:pairwise} \\
+\texttt{tree\_method} & \texttt{hist} \\
+\texttt{max\_depth} & 4 \\
+\texttt{eta} & 0.03 \\
+\texttt{min\_child\_weight} & 20 \\
+\texttt{subsample} & 0.8 \\
+\texttt{colsample\_bytree} & 0.7 \\
+\texttt{gamma} & 0.0 \\
+\texttt{reg\_alpha} & 0.1 \\
+\texttt{reg\_lambda} & 10.0 \\
+\texttt{lambdarank\_pair\_method} & \texttt{mean} \\
+\texttt{lambdarank\_num\_pair\_per\_sample} & 4 \\
+\texttt{validation\_metric} & \texttt{rankic} \\
+\texttt{max\_bin} & $256$ (library default, not set) \\
+\texttt{num\_boost\_round} & $800$ with early stopping at $75$ \\
+Trees retained after early stopping & $214$ in every seed \\
+Library version & \texttt{xgboost 3.2.0} \\
+\bottomrule
+\end{tabular}}
+\vspace{0.8em}
+\makebox[\textwidth][l]{%
+\begin{tabular}{@{}ll@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textbf{Panel B. Percentile arm against inverse-normal arm}} \\
+\addlinespace[0.2em]
+\textbf{Quantity compared} & \textbf{Result} \\
+\midrule
+Feature chosen at every node & Identical \\
+Tree topology (left children) & Identical \\
+Tree topology (right children) & Identical \\
+Gain at every split & Identical \\
+Leaf and node values & Identical \\
+Hessian mass at every node & Identical \\
+Missing-value direction & Identical \\
+Split thresholds & Differs, in encoding units \\
+Gain, weight and cover over $144$ features & Identical \\
+\bottomrule
+\end{tabular}}
+\end{table}

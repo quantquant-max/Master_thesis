@@ -1,0 +1,627 @@
+% =============================================================================
+\chapter{Data, Universe, and Research Protocol}
+\label{ch:data}
+% =============================================================================
+
+This chapter fixes the empirical environment. Everything described here is common to
+every specification reported in Parts II and III, which is what allows a difference in
+outcomes to be attributed to the design choices varied in \Cref{ch:methodology}.
+
+\section{Data sources}
+\label{sec:data-sources}
+
+The division of labour among the archives listed in \Cref{tab:sources} is the
+conventional one. The availability rules are stated per source in \Cref{app:pit},
+and the configuration recorded with each run is described in \Cref{app:protocol}.
+
+\begin{table}[!htbp]
+\centering
+\caption[Data sources]{Source archives. Spans give the coverage of each archive, not
+the estimation sample; the evaluated window is defined in
+\Cref{sec:data-walkforward}.}
+\label{tab:sources}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}@{}}
+\toprule
+\textbf{Role} & \textbf{Source} & \textbf{Key, frequency} \\
+\midrule
+Price, volume, quotes, delistings & CRSP US Stock Database, daily stock file &
+PERMNO $\times$ trading day, 1995--2025 \\
+\addlinespace
+Valuation, profitability, leverage & WRDS Financial Ratios, firm level &
+PERMNO $\times$ month, 1990--2025 \\
+\addlinespace
+Balance sheet and income statement & Compustat North America, quarterly &
+gvkey $\times$ report date, 1990--2025 \\
+\addlinespace
+Earnings surprise & I/B/E/S Summary History, surprise file &
+Ticker $\times$ announcement, 1992--2025 \\
+\addlinespace
+Identifier bridge & I/B/E/S ticker-to-company concordance &
+Ticker $\times$ company, 1993--2025 \\
+\addlinespace
+Factor benchmark & Fama/French 5 factors and momentum, daily &
+Trading day, 1963--2026 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Everything the strategy observes about the market comes from the CRSP US Stock
+Database at daily frequency: prices, total returns, trading volume, closing bid
+and ask quotes, shares outstanding, delisting records, and the Standard
+Industrial Classification code. CRSP total returns incorporate
+distributions, so no adjustment-factor reconstruction is required. Much of the later
+design is keyed on this one file. Market
+capitalisation and dollar volume drive the universe screens, the closing quotes
+price the spread term of \Cref{sec:meth-costs}, and the SIC code is the root of
+the industry structure, defining the four-digit peer groups of the
+industry-relative characteristics and, mapped onto the twelve Fama-French
+industries, the sector label used for the sector demeaning of
+\Cref{sec:meth-portfolio}. The security begin date marks the start of CRSP
+coverage rather than a listing event, and the listing-age characteristic of
+\Cref{app:features} is accordingly an age within coverage.
+
+The accounting side comes from two archives that differ in their degree of
+processing. Compustat North America supplies statement-level quarterly data,
+the balance-sheet stocks such as total assets, the income-statement flows such
+as quarterly earnings, and the cash-flow items from which the accrual measure is
+built. The WRDS financial-ratios file supplies pre-computed firm-level ratios,
+covering valuation, profitability, and leverage, at monthly frequency and dated
+on their publication dates. The ratios file also carries both the Compustat and
+the CRSP identifiers, and is therefore the link through which the company-level
+archives attach to the security-level panel.
+
+Analyst expectations come from the I/B/E/S summary history, whose surprise file
+sets reported earnings against the consensus forecast. I/B/E/S identifies firms by exchange ticker, and tickers are
+reused across companies, so surprises are joined through a CUSIP-anchored
+concordance that discards any ambiguous ticker rather than resolving it, with the
+residual matched on the exchange ticker where the concordance is silent and that
+ticker maps to a single company; 93.5\% of announcements resolve. \Cref{app:pit}
+states how it is built.
+
+The Ken French library closes the set with the daily five-factor returns
+\citep{fama1993common, fama2015five} and the daily momentum factor
+\citep{carhart1997persistence}. The same series appear twice in the design:
+first as the regressors behind the residual-momentum and
+idiosyncratic-volatility construction of \Cref{sec:data-features}, where the
+market and downside betas are estimated against the value-weighted market
+factor on returns in excess of the risk-free rate, and later as the benchmark
+against which factor-adjusted performance is read in Part II.
+
+\section{Panel construction}
+\label{sec:data-integrity}
+
+\paragraph{Security selection.}
+The panel is keyed on CRSP's permanent security number, which is stable across
+ticker, CUSIP and name changes and is assigned per share class, so a company with
+two listed classes enters as two securities, each ranked on its own capitalisation
+and liquidity. The investable set is restricted to ordinary common shares of
+operating companies incorporated in the United States and listed on the New York,
+American, or Nasdaq exchanges.
+
+\paragraph{Return and price construction.}
+Daily returns are CRSP's own total return, with the delisting return compounded
+in on the delisting date, so a security that leaves the panel is carried to the
+value its holder received. Where the delisting date carries no surviving
+observation, the payment is compounded onto the security's last traded close
+instead, which is the price it is measured against. CRSP records no delisting
+return at all for roughly one event in twenty. Those are priced on the delisting
+\emph{action}: mergers and exchange transfers settle at the last price, while
+securities dropped from the exchange, liquidated without a final payment, or
+removed for an unrecorded reason are charged $-30\%$, following
+\citet{shumway1997delisting}. The events that do carry a measured return show the
+action separating them cleanly. Across the \num{21363} delistings in the archive
+the mean is $+0.9\%$ for mergers and $+1.1\%$ for exchange transfers, against
+$-13.7\%$ for securities dropped from the exchange.
+
+The trailing momentum and moving-average signals, and the horizon returns that
+define the prediction target of \Cref{sec:data-label}, are functions of a price
+level. They read an index built by compounding the total return within each
+security. The ratio of that index at two dates recovers the realised total return
+between them, and the construction is immune to splits, since a split is a price
+event and not a return event.
+
+\section{Investable universe and rebalancing}
+\label{sec:data-universe}
+
+Rebalancing is monthly at business month-end, and the book formed at a rebalance is
+held until the next one. The holding period and the label window of
+\Cref{sec:data-label} are therefore the same object: months that partition the
+sample without overlap or gap. At each rebalance
+the universe is the
+\num{1000} largest names by market capitalisation among the securities that satisfy
+three screens: a closing price above \$5, a trailing 20-day average daily dollar
+volume of at least \$5 million, and at least 252 trading days of price history, the
+scale of the longest trailing windows.
+
+The screens serve the cost model. In the liquid large-capitalisation segment the
+parameterisation of \Cref{sec:meth-costs} is credible, short positions are generally
+borrowable, and a long-short book of the size considered here can plausibly be
+traded. Studies conducted on the
+unfiltered cross-section typically derive a large share of their gross performance from
+micro-capitalisation names where these conditions fail
+\citep{novymarx2016taxonomy, chen2023zeroing}. The screens therefore lower the
+reported gross performance relative to an unrestricted universe, which is the intended
+direction of the bias.
+
+The volume floor is a nominal threshold applied across three decades, and it binds
+unevenly: it constrains the eligible set in the early years of the sample and is slack
+by the end, where the capitalisation ranking does the selecting. The universe is
+identical across every specification, so this cannot affect any contrast reported here,
+but its composition is not constant over the sample.
+
+\section{Label and return conventions}
+\label{sec:data-label}
+
+The prediction target is the return to the next rebalance. Writing $t^{+}$ for the
+rebalance date that follows $t$, the label of stock $i$ at rebalance date $t$ is
+%
+\begin{equation}
+y_{i,t} \;=\; \frac{P_{i,t^{+}} - P_{i,t}}{P_{i,t}},
+\label{eq:label}
+\end{equation}
+%
+computed on the total-return index $P$ of \Cref{sec:data-integrity}. The label window is the
+holding period of the book formed at $t$: one month, which runs between 19 and 23
+trading days over almost all of the sample, the exception being September 2001, when
+the exchanges closed for four days and the month holds 15. The length varies between
+dates but never within one, and the model consumes only within-date ranks of
+\eqref{eq:label}, so the variation never reaches the estimator; it appears only in the
+realised monthly returns.
+
+Two return conventions are used and are never mixed. The \emph{gross} convention
+measures the close-to-close return from rebalance date $t$ to $t^{+}$ and applies no
+costs. It is an idealised benchmark that assumes execution at the same close at which
+the signal is formed. The \emph{realistic} convention submits the signal after the
+close of date $t$, enters at the open of the next trading day, and exits at the close
+of $t^{+}$, so that the post-signal overnight move is excluded from the strategy
+return. The overnight gap is the time an investor needs to run inference and stage
+execution, and the realistic convention forgoes it. \Cref{sec:meth-costs} adds the
+cost stack to that second convention.
+
+On average the entry step is small, since both legs of a dollar-neutral book earn
+almost the same overnight drift and the market-wide component cancels, leaving only
+the differential move of the selected names, and \Cref{sec:fric-bridge} measures it
+against the rest of the cost stack.
+
+Both conventions exit at the close of $t^{+}$, so the only differences between them are
+the entry price and the cost stack. The distance between them in the gross-to-net bridge
+of \Cref{sec:fric-bridge} is therefore attributable to implementation and not to a change
+in the return window being measured. The training label is the gross convention, so
+\eqref{eq:label} is the quantity the model is fitted to predict as well as the benchmark
+against which it is scored.
+
+\section{Point-in-time feature surface}
+\label{sec:data-features}
+
+The feature surface carries 144 firm characteristics, summarised by family in
+\Cref{tab:features}. Two rules govern it: when a datum becomes visible, and how it
+is normalised.
+
+\begin{table}[!htbp]
+\centering
+\caption[Feature families]{Families of the 144-characteristic surface, with the
+number of columns each contributes. \Cref{tab:feature-inventory} in
+\Cref{app:features} lists every characteristic individually with its definition.}
+\label{tab:features}
+\small
+\begin{tabular}{@{}p{0.22\textwidth}p{0.62\textwidth}r@{}}
+\toprule
+\textbf{Family} & \textbf{Representative content} & \textbf{n} \\
+\midrule
+Total momentum & Cumulative log returns from 252, 126, and 63 trading days before the
+rebalance to 21 days before it (the strict 12-1, 6-1, and 3-1 windows, so the
+reversal month is excluded), each with a volatility-scaled variant, together with two
+horizon spreads that measure the slope of the momentum term structure, the object
+\citet{novymarx2012intermediate} shows is not flat. & 8 \\
+Residual momentum & The same three horizons, with the same one-month skip, cumulated
+from the residuals of a rolling regression on the five factors, the momentum factor,
+and an industry return --- extending the three-factor construction of
+\citet{blitz2011residual} --- each with a volatility-scaled
+variant. & 6 \\
+Trend (MACD and moving averages) & Moving-average convergence-divergence signals at
+three speeds and five lags,
+their damped composite, four acceleration terms formed as differences between
+adjacent lags, anchors relative to the 50- and 200-day averages, and the Kaufman
+efficiency ratio at three horizons, which measures how directly a given net price move
+was achieved. & 25 \\
+Mean reversion: residual shocks & Short-horizon residual returns over 5, 10, and 21 days
+and their standardised counterparts. & 6 \\
+Mean reversion: path shape & Worst and best single days, downside dispersion, first-order
+autocorrelation and sign-flip rate of the residual series; overnight and intraday
+decompositions; position within the recent range; distance from recent highs and lows;
+and two state-transition terms measuring the change in reversal state since the
+previous rebalance. & 15 \\
+Risk and style & Annualised volatility, idiosyncratic volatility, market and downside
+betas at 63 and 252 days, return skewness, crash minima, drawdown measures, and the
+maximum daily return over 21 days, the lottery characteristic of
+\citet{bali2011maxing}. & 14 \\
+Liquidity and size & Log market capitalisation, log dollar volume, dollar-volume and
+turnover shocks, share turnover at 21- and 63-day horizons, Amihud illiquidity at the
+same two horizons with a time-series standardised form \citep{amihud2002illiquidity},
+listing age, and net share issuance at two horizons. & 12 \\
+Seasonality & Sine and cosine encodings of the rebalance month. & 2 \\
+Fundamentals & Valuation, profitability, quality, growth, and leverage ratios from
+both the ratios file and statement-level data, a single accrual measure built from
+statement-level cash flows rather than from balance-sheet differences
+\citep{hribar2002errors}, together with their six- and twelve-month changes and
+industry-relative versions. & 44 \\
+Analyst surprise & Standardised unexpected earnings, its absolute and scaled forms,
+rolling aggregates and changes across four consecutive annual announcements, and the
+industry-relative version of each. & 12 \\
+\midrule
+Total & & 144 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Information availability.}
+A fundamental or analyst figure
+becomes visible to the model on its reported availability date when that date falls
+on or after the fiscal period end. When it does not, or when none is recorded, a
+conservative fallback applies instead, so an absent or implausible reported date
+delays an item and never advances it. Ratios delivered on a publication date are dated
+on that date. \Cref{app:pit} states the rules per source, with the publication lag, the
+staleness windows beyond which an item is withdrawn rather than carried forward, and
+the peer minimum below which no industry-relative version is formed. These
+safeguards address the look-ahead that otherwise contaminates characteristic-based
+research \citep{lopezdeprado2018advances}.
+
+They govern \emph{when} an item becomes visible, however, and not \emph{which} vintage of
+it is read. Statement items are taken from the standard quarterly file, whose values are
+revised as later filings restate them, so a figure timed at its original announcement date
+may carry a number that was corrected afterwards. The study is therefore subject to
+Compustat restatement bias. The exposure is shared with the machine-learning asset-pricing
+literature this thesis builds on, which addresses look-ahead through release lags rather
+than through as-first-reported vintages: \citet{gu2020empirical} delay monthly
+characteristics by one month, quarterly items by four and annual items by six, on the same
+restated source. An as-reported panel would remove the residual; it is not used here, and
+the direction of the resulting bias is not signed.
+
+Part of the surface measures change rather than level. Twenty-six of the 144 columns are
+not levels but first differences or horizon spreads, so that a firm whose profitability
+has just improved to a given level is distinguishable from one that has been at that
+level throughout. They are formed after the level characteristics, from observed rather
+than substituted values, and are subject to the same availability rules.
+\Cref{app:features} states their construction.
+
+\paragraph{Cross-sectional normalisation.}
+Every characteristic is converted to
+a within-date rank and then mapped onto a common scale. The choice of that mapping is
+the primary treatment of this thesis and is deferred to \Cref{sec:meth-representation};
+what matters here is that the mapping is applied identically to all characteristics
+within a date. The two seasonality encodings are the sole exception. A sine and cosine of
+the calendar month are already bounded and equally spaced, and they take twelve values
+common to the entire cross-section on any given date, so a within-date rank would destroy
+them. They enter the model on their native $[-1,1]$ scale in every arm, which puts them
+beyond the reach of the representation treatment.
+
+Values still missing at that point are replaced by the contemporaneous cross-sectional
+median before ranking, so an absent observation is placed at the centre of its own
+cross-section instead of at an extreme. The substitution is neutral by construction, but
+it has a side effect: a characteristic with a high missing rate acquires a large block
+of tied names at the median, and tied blocks are spaced differently by the two rank
+mappings under study. Both the missing rate and the mass of exact zeros among the
+observed values are therefore recorded per characteristic on every build, before the
+substitution, since a zero mass point is a tied block of the same kind arising from the
+data rather than from the fill. Measured over the evaluation sample the surface is close
+to complete, and the zero masses that do occur are economically meaningful states rather
+than artefacts; \Cref{app:features} gives both rates and names the file that records
+them per characteristic. The same tied-block consideration governs which characteristics
+enter the surface at all. A variable resolving the cross-section into a handful of tied
+blocks, a counter or a binary flag for instance, would move with the representation
+treatment through the spacing of those blocks rather than through anything economic, so
+variables of that kind are not built.
+
+\section{Walk-forward protocol and evaluation sample}
+\label{sec:data-walkforward}
+
+Models are estimated on an expanding walk-forward schedule. Each fold divides the
+available history into a training block, a validation window, and a test
+window of the same length that is used neither for fitting nor for selection;
+the window then advances by a year and the procedure repeats. Validation serves the
+families that have something to select, the number of boosting rounds of the tree
+benchmark and the probe of the convergence-matched specification, while the deployed
+neural fits train for a fixed number of epochs on the training and validation blocks
+combined under the rule of \Cref{sec:meth-epochs}. A purge of one rebalance separates
+training from validation and validation from test
+at both boundaries, so that no label used for fitting is realised over a window falling
+inside the block on which the fit is assessed. No test block is scored until 60 months
+of history precede it, which keeps the earliest folds from being estimated on a sample
+too short to be stable. \Cref{fig:wfcv} draws the geometry that results.
+
+The December \num{2025} rebalance has no subsequent month in which to earn a return and
+is therefore not scheduled; every other month of the window is. The evaluation sample is
+272 consecutive monthly out-of-sample
+observations across 23 folds, the last of which is short at eight months and is scored
+on the months it has. Calendar 2025
+enters all headline estimates and is examined separately as a subperiod in Part III,
+and no period is dropped on the basis of what it turned out to contain.
+\Cref{tab:protocol} lists these constants alongside the universe, label, and feature
+conventions that every specification in Parts II and III shares.
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{figures/fig_wfcv_schedule.pdf}{%
+\includegraphics[width=\textwidth]{fig_wfcv_schedule.pdf}}{%
+\fbox{\parbox{0.9\textwidth}{\small\textbf{[Pending build]}\; Figure regenerated by
+\path{scripts/build_design_figures.py}.}}}
+\caption[The purged walk-forward schedule]{Panel A draws all 23 folds. Training expands
+from a common start date, and the test blocks advance by a year and tile April 2003 to
+November 2025 without overlapping, which is where the 272 evaluated rebalances come
+from; the last is short at eight months. Panel B redraws that fold at a scale where the
+purge is visible, with ticks on the rebalance grid and crosses on the two dropped
+months, one at each boundary.}
+\label{fig:wfcv}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption[Fixed research protocol]{Fixed elements of the research environment. These
+values are identical for every estimated model specification in Parts II and III; the
+momentum rule carries no folds or seeds and the linear anchors carry a single seed.}
+\label{tab:protocol}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Block} & \textbf{Item} & \textbf{Value} \\
+\midrule
+Universe & Cross-section per rebalance & Top \num{1000} by market capitalisation \\
+         & Price floor & \$5 \\
+         & Minimum average daily dollar volume & \$5 million (20-day trailing) \\
+         & Minimum price history & 252 trading days \\
+         & Rebalance frequency & Business month-end \\
+\midrule
+Label    & Horizon & To the next rebalance (one month) \\
+         & Gross convention & Close of $t$ to close of $t^{+}$ \\
+         & Realistic convention & Open of $t+1$ to close of $t^{+}$ \\
+         & Delisting return & Compounded into the daily total return \\
+\midrule
+Features & Characteristics & 144 \\
+         & Normalisation & Within-date rank transform \\
+         & Missing values & Neutral centre of transformed cross-section \\
+\midrule
+Splits   & Minimum training history & 60 months \\
+         & Validation window & 12 months \\
+         & Test window & 12 months \\
+         & Purge & 38 calendar days (one rebalance) at both boundaries \\
+         & Folds & 23 \\
+\midrule
+Sample   & Model history begins & 1998-04-30 \\
+         & First evaluated rebalance & 2003-04-30 \\
+         & Last evaluated rebalance & 2025-11-28 (return earned to 2025-12-31) \\
+         & Out-of-sample rebalances & 272 \\
+         & Seeds per specification & 5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Inference protocol}
+\label{sec:data-inference}
+
+Several specifications are compared on a single history. The protocol below was fixed
+before the estimates of the definitive run were read, as a discipline internal to the
+study; \Cref{sec:rob-alternatives} returns to what that discipline does and does
+not establish.
+
+\paragraph{Primary endpoint.}
+The study has a single confirmatory endpoint: the equally weighted mean, across the five
+ranking objectives, of the paired difference in annualised Sharpe ratio between the
+inverse-normal and percentile arms, written $\Delta^{\text{repr}}$ and defined in
+\Cref{sec:rep-estimands}, computed on the 272 monthly out-of-sample portfolio returns.
+It is struck under the gross convention of \Cref{sec:data-label} and under the
+inverse-volatility sizing of \Cref{tab:portfolioparams}. \Cref{sec:fric-bridge}
+re-strikes the same quantity under the realistic convention and \Cref{sec:con-weighting}
+re-strikes it under equal weighting; both are readings of the endpoint under a second
+execution or construction rule rather than further confirmatory tests, and neither
+belongs to a family of its own. The weighting comparisons of the exploratory tier are a
+different quantity: they set one scheme against the other, not one arm against the
+other. Pairing is
+essential throughout: two specifications compared on this history share the universe,
+the dates, and the market environment, so their return series are strongly dependent and
+an unpaired comparison would be badly calibrated.
+
+\paragraph{Descriptive endpoints.}
+Annualised return and volatility, maximum drawdown, Sortino ratio, one-side net
+turnover, the separate long and short leg contributions, the mean rank information
+coefficient over the full cross-section and within the top and bottom traded decile, its
+information ratio, and decile precision on each side. As \emph{levels} these
+characterise the mechanism and establish no
+significance beyond a test against the relevant null of no skill, which is reported
+unadjusted. Where a \emph{contrast} between two arms is formed from one of them and a
+$p$-value is printed, that contrast is a member of the exploratory family defined below
+and is adjusted with it. No position-discounted statistic is among them, for the
+reason given in \Cref{sec:lit-portfolios}.
+
+\paragraph{Testing the primary endpoint.}
+A Sharpe ratio is a nonlinear function of two estimated moments, so a difference of two
+of them is a function of four. Its standard error therefore requires the delta method
+rather than the standard error of a mean difference, which is a different estimand and
+which, as \Cref{sec:rep-channels} shows, can point the other way on the same data.
+Writing $x_i$ for the monthly return series of specification $i$, $\mu_i$ and
+$\gamma_i = \mathbb{E}[x_i^2]$ for its first two moments, and
+$\mathrm{SR}_i = \mu_i / \sqrt{\gamma_i - \mu_i^2}$, the estimator stacks the four
+sample moments $(\hat\mu_a, \hat\mu_b, \hat\gamma_a, \hat\gamma_b)$ and propagates their
+joint uncertainty through the gradient of $\mathrm{SR}_b - \mathrm{SR}_a$,
+%
+\begin{equation}
+s^2\!\left(\widehat{\Delta \mathrm{SR}}\right) \;=\; \frac{1}{T}\, \nabla' \hat\Psi \nabla ,
+\qquad
+\nabla =
+\begin{pmatrix}
+-\gamma_a (\gamma_a - \mu_a^2)^{-3/2} \\[2pt]
++\gamma_b (\gamma_b - \mu_b^2)^{-3/2} \\[2pt]
++\tfrac12 \mu_a (\gamma_a - \mu_a^2)^{-3/2} \\[2pt]
+-\tfrac12 \mu_b (\gamma_b - \mu_b^2)^{-3/2}
+\end{pmatrix},
+\label{eq:lwdelta}
+\end{equation}
+%
+where $\hat\Psi$ is the heteroskedasticity- and autocorrelation-consistent long-run
+covariance of those four moments \citep{newey1987simple}, computed with Bartlett weights
+at the bandwidth $\lfloor 4(T/100)^{2/9} \rfloor$ \citep{newey1994automatic}, with $T$
+the length of the series under test. This is the delta-method expansion of
+\citet{ledoit2008robust}, implemented with a Bartlett kernel.\footnote{The expansion is
+written on the moment estimator
+$\hat\sigma^2 = \hat\gamma - \hat\mu^2$, which divides by $T$, whereas every Sharpe
+ratio and volatility reported in this thesis uses the unbiased $T-1$ estimator. The
+two differ by the constant $\sqrt{(T-1)/T}$, which cancels in the $t$-ratio, the
+studentised bootstrap $p$-value, and the shape of the percentile-$t$ interval; only
+the point estimate and the interval endpoints move, by $0.18\%$ at $T=272$. All
+reported figures use the unbiased convention, so a contrast can be checked against
+the difference of the two levels it is formed from.}
+
+The $p$-value comes from a studentised bootstrap with \num{4000} replications:
+blocks of six months of the joint series are resampled \emph{circularly}
+\citep{politis1992circular}, so that no observation is
+under-represented at the ends of the sample. Six is not a free choice: the block length
+is $\operatorname{round}(T^{1/3})$ evaluated at the length of the series under test, and
+that rule returns six across the full-sample lengths reported here. Each
+replication is divided by its own
+\eqref{eq:lwdelta} standard error before the null distribution of the $t$-ratio is
+formed. Studentising is what makes the interval second-order accurate, and it is also
+why an analytic standard error is needed at all: a raw percentile interval has no
+studentiser.
+
+The convention is exhaustive for that estimand rather than merely typical of it.
+Every interval and every $p$-value this thesis reports on a Sharpe difference,
+pooled or by objective, gross or net, in every chapter, comes from the single
+implementation these paragraphs describe; no table computes one of its own, and
+where two tables report the same contrast they report the same interval. The
+dispersion comparisons of \Cref{tab:rep-dissociation} are a different estimand and
+carry their own circular block bootstrap on the log variance ratio, described where
+they are used.
+
+Because \eqref{eq:lwdelta} is less familiar than the classical alternative, every
+reported contrast additionally carries the closed-form test of
+\citet{jobson1981performance} with the correction of \citet{memmel2003performance},
+which is the same delta-method expansion evaluated under an assumption of independent
+normal returns. The two are reported side by side. The robust variant is the headline
+because normality is rejected for these return series and the individual series are
+serially correlated.
+
+\paragraph{Attribution, not further testing.}
+Where a Sharpe difference is established it is decomposed into the two channels through
+which it can arise, with $\sigma_a$ and $\sigma_b$ the return standard deviations
+$\sqrt{\gamma - \mu^2}$ of the two specifications,
+%
+\begin{equation}
+\mathrm{SR}_b - \mathrm{SR}_a
+= \underbrace{\frac{\mu_b - \mu_a}{\sigma_b}}_{\text{return channel}}
+\; + \; \underbrace{\mu_a\!\left(\frac{1}{\sigma_b} - \frac{1}{\sigma_a}\right)}_{\text{volatility channel}} .
+\label{eq:srdecomp}
+\end{equation}
+%
+The identity is exact, so \eqref{eq:srdecomp} attributes one rejected hypothesis rather
+than introducing two further ones, and no multiplicity adjustment is owed for reporting
+where an effect came from. The channels are nevertheless accompanied by descriptive
+tests, so that the attribution does not rest on point estimates alone: a Newey-West test
+on the mean return difference for the numerator, and a delta-method test on the log
+volatility ratio $\tfrac12(\log \hat v_b - \log \hat v_a)$, where $\hat v_i$ is the
+sample return variance of specification $i$, against the same $\hat\Psi$
+for the denominator. The volatility channel is also checked against the classical
+paired-variance test of \citet{pitman1939note} and \citet{morgan1939test}, which reduces
+to a correlation test on the sum and the difference of the two series and depends on none
+of the machinery above.
+
+\paragraph{Multiplicity and selection.}
+The study makes many more inferential statements than the representation contrast
+alone, and a single undifferentiated family would be both conceptually wrong and
+needlessly punitive. Three tiers are used.
+
+The \emph{primary} family has a single member: the equally weighted mean of
+$\Delta^{\text{repr}}$ across the five ranking objectives. It pools one scientific
+question across the objectives through which it is measured, which is how
+\Cref{sec:rep-estimands} reads the evidence in any case; testing a single hypothesis
+five times and then paying a fivefold penalty for having done so discards information
+instead of protecting against it. As a single pre-specified quantity it requires no
+multiplicity adjustment. The pooled contrast is computed from a joint bootstrap in
+which the months are resampled once and every cell is recomputed on the same resample,
+so the dependence across objectives is carried by the resampling. That
+dependence is substantial and cannot be ignored: the five difference series are
+strongly correlated, so the five objectives amount to materially fewer than five
+independent replications, and any argument resting on the number of agreeing signs is
+correspondingly weaker than a count of five would suggest.
+
+The \emph{secondary} family is the five per-objective representation contrasts. It is examined
+only where the pooled contrast rejects, so that the ordering costs no additional error
+rate, and adjustment is by the studentised stepwise procedure of
+\citet{romano2005stepwise}, with adjusted $p$-values computed as in
+\citet{romano2016efficient} and the general theory given by \citet{romano2005exact}.
+Romano-Wolf rather than Holm \citep{holm1979simple} because the statistics are
+estimated on the same months and on books that overlap heavily, and a stepdown taking
+its critical values from the bootstrap distribution of the maximum statistic exploits
+that dependence instead of bounding it. The decomposition of the contrast through the
+scale-matched arm and the convergence-matched re-estimate of
+\Cref{sec:rep-controls} are reported unadjusted and outside the three families, on the
+attribution logic above. No confirmatory claim is made for either step taken
+on its own. One reading below does rest on a single step: the practical
+recommendation of \Cref{sec:rep-practice} is a reading of the pre-specified
+decomposition rather than a tested result, and that section states the limit where it
+makes the claim.
+
+The \emph{exploratory} tier collects the remaining \emph{contrasts} that carry a
+reported conclusion: the
+\ExplWidthN{} tail-width comparisons, the \ExplWeightN{} weighting comparisons, the
+\ExplNetN{} gross-against-net comparisons, and seven ordering contrasts: the six of
+\Cref{tab:rep-ordering-delta} (the rank information coefficient over the full
+cross-section and within each traded tail, decile precision on each side, and the
+information ratio of the coefficient), together with the asymmetry between the two
+tails, which \Cref{sec:rep-ordering} reports. That is a family of
+\ExplFamilyN{}, adjusted together by the Benjamini--Hochberg procedure at $q = 0.10$
+\citep{benjamini1995controlling} and labelled exploratory wherever they appear. They
+describe; they do not confirm. One property of that family is worth stating before any
+of its counts are read: the \ExplNetN{} netting contrasts are near-tautological once
+costs are positive, and because their $p$-values are the smallest in the family they
+take the lowest ranks, where the Benjamini--Hochberg critical value is smallest. Every
+other member is therefore compared against a larger threshold than it would face in a
+family without them. \Cref{app:multiplicity} reports the family with the netting group
+set aside, which is the sharper reading, and any member that survives only in the full
+family should be read as surviving on the family's composition rather than on its own
+evidence. The between-objective comparisons of
+\Cref{sec:rep-pooling} are deliberately outside it: they are adjusted within their own
+stepdown and support a modelling choice rather than a reported result, so folding them
+into this family would widen it without bearing on any conclusion drawn from it.
+
+Four classes of reported statistic are deliberately outside the family, and the reason
+differs in each case. The scale and shape steps of any contrast are excluded on the
+attribution logic already stated above. Level
+statistics tested against a no-skill null, and the per-cell factor alphas of
+\Cref{tab:factor}, are excluded because they are not comparisons between specifications
+and no selection operates among them, every cell being reported; they carry unadjusted
+$p$-values and are marked as such. Excluding them is conservative, since their
+$p$-values are small enough to occupy the lowest ranks of
+the step-up and would \emph{raise} the threshold available to every contrast that is a
+member. Subperiod statistics carry no test at all, here or in \Cref{ch:robustness}, and
+so cannot be family members; they are read for their pattern across regimes. And the two
+re-strikes of the primary endpoint named above, under the realistic cost convention and
+under equal weighting, are outside it because they are not further contrasts: each is the
+one pre-specified member read under a second execution or construction rule, computed from
+the same joint bootstrap at the same seed as the endpoint itself.
+
+The endpoints and families above are fixed before the estimates are read, rather
+than recovered afterwards through a data-snooping adjustment over the strategy
+universe \citep{white2000reality}. Sharpe-ratio standard errors
+reported at the level of a single cell account for the non-normality of monthly returns
+through the skewness and kurtosis correction of \citet{mertens2002comments} to the
+independent-returns expansion of \citet{lo2002statistics}.
+
+\paragraph{What these standard errors do not contain.}
+Every standard error above describes sampling variation in the realised return
+series; the reported cells average five random seeds before a single backtest is
+run, so the intervals carry no term for initialisation noise. Because the seeds are
+shared across arms, an additive seed effect cancels in a paired contrast, and the
+relevant seed-by-arm interaction is estimated in \Cref{sec:rob-seeds} from the
+retained per-seed score vectors. It is not folded into the standard errors reported
+here; it would add to them in quadrature, so every interval below understates total
+uncertainty by whatever that component is worth. A representation effect smaller than
+the spread across initialisations is not treated as a finding.
+
+\paragraph{Interpretation.}
+With 272 monthly cross-sections, adjacent Sharpe ratios cannot be treated as sharply
+distinguished population parameters. The results are therefore read for the direction
+and the economic size of differences, for their consistency across objectives,
+weighting schemes, widths, and subperiods, and for their survival under costs. Small
+gaps supported by a single comparison are not presented as evidence of superiority.

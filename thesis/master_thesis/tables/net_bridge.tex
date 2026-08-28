@@ -1,0 +1,24 @@
+\begin{table}[!htbp]
+\centering
+\caption[Gross-to-net bridge]{Gross-to-net annualised return in basis points per year, under the base case of \Cref{tab:costs}, averaged across the five neural objectives in the inverse-normal arm. \emph{Entry} is the next-open convention priced on its own, against an intermediate book that enters at the next open and pays nothing; the four charged components are levied on that book, and the six columns reconstruct the net return. Each entry is rounded to the nearest basis point on its own, so a row can miss its printed net by one; the closure is checked on the unrounded returns. The sample is the $272$ monthly rebalances of April 2003 to November 2025 on the top-\num{1000} United States universe. These are annual drags on portfolio return, not rates per traded dollar.}
+\label{tab:net-bridge}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+\textbf{Weighting} & \textbf{$\alpha$} & \textbf{Gross ret.} & \textbf{Entry} & \textbf{Spread} & \textbf{Impact} & \textbf{Borrow} & \textbf{Financing} & \textbf{Net ret.} & \textbf{Net SR} \\
+\midrule
+Equal          & 20\%   & 1831 & 34 & 310 & 86 & 152 & 100 & 1148 & 0.878 \\
+               & 10\%   & 2373 & 31 & 359 & 139 & 148 & 100 & 1596 & 0.918 \\
+               & 5\%    & 2828 & 21 & 395 & 217 & 143 & 100 & 1952 & 0.865 \\
+               & 2.5\%  & 3445 & 13 & 425 & 333 & 140 & 100 & 2435 & 0.815 \\
+               & 1\%    & 3818 & -44 & 459 & 573 & 135 & 100 & 2595 & 0.609 \\
+\midrule
+Inverse-vol.\  & 20\%   & 1708 & 66 & 312 & 79 & 156 & 100 & 996 & 0.846 \\
+               & 10\%   & 2214 & 67 & 360 & 130 & 152 & 100 & 1405 & 0.932 \\
+               & 5\%    & 2559 & 48 & 395 & 204 & 147 & 100 & 1665 & 0.857 \\
+               & 2.5\%  & 3130 & 50 & 424 & 314 & 143 & 100 & 2098 & 0.804 \\
+               & 1\%    & 3557 & -5 & 454 & 542 & 138 & 100 & 2328 & 0.612 \\
+\bottomrule
+\end{tabular}
+\end{table}

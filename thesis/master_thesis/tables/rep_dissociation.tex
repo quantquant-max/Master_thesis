@@ -1,0 +1,20 @@
+\begin{table}[!htbp]
+\centering
+\caption[The two steps move different things]{\textbf{Each step of \eqref{eq:delta-decomp} against the ordering statistic and the Sharpe component it moves.} Steps run percentile (pct) to scale-matched (s.m.) to inverse-normal (int). Every cell is a paired test on the monthly series, pooled as the mean of the five per-objective statistics. The rank IC columns are measured on the score vectors and the return and volatility columns on the resulting book at the headline decile under inverse-volatility sizing, gross, so the two halves are one intervention seen at two points in the chain. Mean columns carry Newey--West HAC standard errors; dispersion columns give the ratio of standard deviations and the $p$-value of a circular block bootstrap on the pooled log variance ratio, which has a block length rather than a bandwidth, and in parentheses how many of the five objectives reject individually under Pitman--Morgan. The last row tests the difference between the two steps directly: a dissociation is a claim about a difference, and reading one off which of the rows above carry stars would compare significances instead of testing one. It is not the difference of the two standard errors either -- the steps share the scale-matched arm, so their errors are correlated and the gap is estimated jointly. $^{***}$, $^{**}$, $^{*}$: $p<0.01$, $0.05$, $0.10$.}
+\label{tab:rep-dissociation}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{Ordering (score vectors)}} & \multicolumn{2}{c}{\textbf{Economics (traded book)}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\textbf{Step} & mean rank IC & s.d.\ of rank IC & ann.\ return & ann.\ volatility \\
+\midrule
+Scale (pct $\to$ s.m.) & $+0.00077$ & $0.846$$^{***}$ \,\scriptsize(5/5) & $+1.68$\% & $0.907$$^{***}$ \,\scriptsize(4/5) \\
+Shape (s.m.\ $\to$ int) & $+0.00119$$^{*}$ & $0.992$ \,\scriptsize(0/5) & $+1.95$\%$^{**}$ & $0.988$ \,\scriptsize(0/5) \\
+Total (pct $\to$ int) & $+0.00196$ & $0.840$$^{***}$ \,\scriptsize(5/5) & $+3.63$\%$^{***}$ & $0.896$$^{***}$ \,\scriptsize(4/5) \\
+\addlinespace
+Shape $-$ scale & $+0.00041$ & $1.172$$^{***}$ & $+0.27$\% & $1.089$$^{*}$ \\
+\bottomrule
+\end{tabular}
+\end{table}

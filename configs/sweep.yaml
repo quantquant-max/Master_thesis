@@ -1,0 +1,48 @@
+# Modes for the one-command thesis reproduction (scripts/run_thesis.py).
+#
+# This file decides WHAT the reproduction covers; the experiment configs under
+# configs/experiments/ decide what each cell IS. A reviewer runs:
+#
+#     python scripts/run_thesis.py
+#
+# and everything the manuscript needs is regenerated: the cell configs, the
+# training runs, the cross-run aggregation and inference, the gross-to-net
+# cost bridge, the leg decomposition, the capacity analysis, the ordering
+# tables, the seed-uncertainty analysis, every chapter table, and every
+# figure.
+
+sweep:
+  # The 5 pct_scaled scale-control cells (percentile shape at inverse-normal
+  # scale). These carry the identification of the shape effect: if the scale
+  # contrast reproduces the headline and the matched-shape contrast is null,
+  # the effect is input magnitude, not tail spacing.
+  placebo: true
+
+  # The convergence-matched robustness cells: all five objectives on all three
+  # arms (15 with placebo on, 10 without), each trained to its own validation
+  # optimum under the one-SE rule. Measures the contrast, and its scale and
+  # shape components, at a second operating point.
+  convergence_matched: true
+
+  # The 4 linear anchor cells (OLS + elastic net on both arms).
+  linear: true
+
+  # Skip cells whose run directory already holds a complete summary.json.
+  # Leave on: the drivers clear crashed leftovers themselves, and a completed
+  # cell is bit-identical on re-run only at nontrivial compute cost.
+  skip_existing: true
+
+  # Single-seed smoke mode for testing the plumbing end to end. NEVER for
+  # thesis numbers; reporting is skipped in this mode.
+  fast: false
+
+reporting:
+  # Run the full reporting layer after training: aggregation, inference,
+  # replayed evaluation surfaces, ordering, capacity, seed uncertainty,
+  # chapter tables, figures, feature appendix.
+  enabled: true
+
+  # Write artifacts/SHA256SUMS.txt at the very end (the provenance freeze).
+  # Off by default so intermediate reproductions do not overwrite the ledger
+  # of the run the manuscript actually cites.
+  freeze_checksums: false

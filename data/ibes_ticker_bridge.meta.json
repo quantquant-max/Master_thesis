@@ -1,0 +1,16 @@
+{
+  "built_utc": "2026-08-06T18:06:22+00:00",
+  "source_file": "skxnsjeoavdhvsfc_csv.zip",
+  "source_token": "6ec8e27d9579",
+  "identifier_bridge_tokens": [
+    "47b8bb4d9ba3",
+    "c1d721853cf4"
+  ],
+  "rows_raw": 1843811,
+  "rows_with_ticker_and_date": 1843742,
+  "rows_gvkey_resolved": 1657843,
+  "gvkey_resolution_rate": 0.8992,
+  "bridge_rows": 24762,
+  "unique_ibes_tickers": 16511,
+  "unique_gvkeys": 16455
+}

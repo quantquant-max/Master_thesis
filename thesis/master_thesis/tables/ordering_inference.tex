@@ -1,0 +1,22 @@
+\begin{table}[!htbp]
+\centering
+\caption[Inference on the ordering statistics]{\textbf{Ordering statistics with inference, pooled across the five neural objectives.} Levels are given for the percentile (pct.), scale-matched (s.m.) and inverse-normal (int.) arms of \Cref{tab:arms}. The rank IC and precision statistics are formed per rebalance date, averaged across objectives, and tested with Newey--West HAC standard errors. The information ratio is not: it is a mean over a standard deviation and cannot be formed per date, so its levels are the mean of the five per-objective full-sample ratios and its contrasts come from the studentised circular block bootstrap the Sharpe contrasts use, on a Ledoit--Wolf HAC standard error. The three right-hand columns are the two steps of \eqref{eq:delta-decomp} and their sum, each a \emph{paired} per-date difference, so common variation cancels before the test. Precision levels are tested against $0.100$ and the rank IC rows against zero; the information ratio levels are not tested and carry no stars. Stars mark \emph{unadjusted} values; of the seven ordering members of the exploratory family only the information ratio and the tail asymmetry survive Benjamini--Hochberg. $^{***}$, $^{**}$, $^{*}$: $p<0.01$, $0.05$, $0.10$.}
+\label{tab:rep-ordering-delta}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{\textbf{Level by arm}} & \multicolumn{3}{c}{\textbf{Decomposition}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\textbf{Statistic} & pct. & s.m. & int. & $\Delta^{\text{scale}}$ & $\Delta^{\text{shape}}$ & $\Delta^{\text{repr}}$ \\
+\midrule
+Rank IC, full cross-section & 0.0383$^{***}$ & 0.0391$^{***}$ & 0.0403$^{***}$ & $+0.0008$\phantom{$^{***}$} & $+0.0012$$^{*}$\phantom{$^{*}$} & $+0.0020$\phantom{$^{***}$} \\
+Rank IC, within top decile & 0.0084\phantom{$^{***}$} & 0.0142$^{***}$ & 0.0162$^{***}$ & $+0.0058$\phantom{$^{***}$} & $+0.0020$\phantom{$^{**}$} & $+0.0079$\phantom{$^{***}$} \\
+Rank IC, within bottom decile & 0.0209$^{***}$ & 0.0256$^{***}$ & 0.0205$^{***}$ & $+0.0047$\phantom{$^{***}$} & $-0.0052$\phantom{$^{**}$} & $-0.0005$\phantom{$^{***}$} \\
+Precision, top decile & 0.1092$^{***}$ & 0.1112$^{***}$ & 0.1126$^{***}$ & $+0.0020$\phantom{$^{***}$} & $+0.0014$$^{**}$ & $+0.0034$$^{**}$\phantom{$^{*}$} \\
+Precision, bottom decile & 0.1503$^{***}$ & 0.1524$^{***}$ & 0.1533$^{***}$ & $+0.0021$\phantom{$^{***}$} & $+0.0009$\phantom{$^{**}$} & $+0.0030$\phantom{$^{***}$} \\
+\addlinespace
+IC information ratio & 0.3606\phantom{$^{***}$} & 0.4351\phantom{$^{***}$} & 0.4517\phantom{$^{***}$} & $+0.0745$$^{***}$ & $+0.0166$$^{*}$\phantom{$^{*}$} & $+0.0911$$^{***}$ \\
+\bottomrule
+\end{tabular}
+\end{table}

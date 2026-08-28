@@ -1,0 +1,1069 @@
+% =============================================================================
+\chapter{Representation and Ranking-Objective Results}
+\label{ch:representation}
+% =============================================================================
+
+This chapter reports the first stage of the transmission chain. It asks whether the
+numerical mapping applied to within-date feature ranks changes what a neural ranking
+model learns, whether any such change survives into the traded book, and whether the
+gradient-boosted control behaves as the invariance argument of \Cref{sec:meth-tree}
+predicts, and why \Cref{sec:rep-ordering} and \Cref{sec:rep-economics} do not look
+alike at first sight (\Cref{sec:rep-criteria}). Every
+headline figure is struck at one configuration, namely decile tails, the sizing rule of
+\Cref{tab:portfolioparams}, and the gross return convention, so that the contrasts
+reported here are not confounded with the construction and cost decisions studied in
+\Cref{ch:construction} and \Cref{ch:frictions}. Several sections then ask whether a
+finding survives the rest of the grid or the cost stack, and name the configuration
+when they do.
+
+\section{Estimands and the three arms}
+\label{sec:rep-estimands}
+
+Every characteristic enters the models as its within-date rank, and three encodings of
+that same rank are estimated: the centred percentile $u-\tfrac12$, the inverse-normal
+$\Phi^{-1}(u)$, which spans roughly $\pm 3.09$ at the realised universe size and has a
+standard deviation of $\approx 1$, and $\sqrt{12}\,(u-\tfrac12)$, which has a standard
+deviation of $\approx 1$ and carries the percentile shape at inverse-normal scale.
+
+That third arm is introduced here as an identification device, but it is not only that.
+Multiplying the centred percentile rank by $\sqrt{12}$ divides it by the standard
+deviation a uniform grid has, which at the realised universe size is its own to within
+a tenth of a percent, so the scale-matched arm is the field's default encoding
+standardised, which is the single most conventional preprocessing step there is
+outside this literature. Two features make the
+standardisation unusually clean here. Every column is a within-date rank, so all columns
+share one standard deviation and a single constant standardises the entire surface; and
+the constant is analytic rather than estimated, so nothing is fitted on the training
+block and nothing can leak across the split. The arm is therefore both the device that
+identifies \eqref{eq:delta-decomp} and a specification a practitioner might deploy, and
+\Cref{sec:rep-practice} reads it in the second role once the estimates are in.
+
+Writing $\text{SR}_{\ell}(a)$ for the annualised gross long-short Sharpe ratio of
+objective $\ell$ under arm $a$, and $\text{s.m.}$\ for the scale-matched arm, the total
+representation contrast decomposes exactly:
+%
+\begin{equation}
+\underbrace{\text{SR}_{\ell}(\text{int}) - \text{SR}_{\ell}(\text{pct})}_{\Delta^{\text{repr}}_{\ell}}
+\;=\;
+\underbrace{\text{SR}_{\ell}(\text{s.m.}) - \text{SR}_{\ell}(\text{pct})}_{\Delta^{\text{scale}}_{\ell}}
+\;+\;
+\underbrace{\text{SR}_{\ell}(\text{int}) - \text{SR}_{\ell}(\text{s.m.})}_{\Delta^{\text{shape}}_{\ell}} .
+\label{eq:delta-decomp}
+\end{equation}
+%
+The first step changes the magnitude of the inputs and leaves their spacing alone; the
+second changes the spacing at matched magnitude. $\Delta^{\text{repr}}$ denotes the total
+throughout, and shape refers to the matched-scale step. Because the decomposition is an
+identity it cannot fail to allocate the effect, and it may allocate it somewhere the
+hypothesis would prefer it did not.
+
+Interpretation follows the protocol of \Cref{sec:data-inference}: the pooled
+$\Delta^{\text{repr}}$ is the primary family's single member, the five per-objective
+contrasts a gatekept secondary family, the two components of \eqref{eq:delta-decomp} a
+description of where the contrast sits rather than two further tests, and the
+gradient-boosted and linear cells members of no family (\Cref{sec:rep-tree},
+\Cref{sec:meth-linear}). Direction
+and consistency across objectives carry more weight than the magnitude of any single
+cell: at $272$ monthly observations the standard error on a single Sharpe difference is
+wide, and the five difference series are estimated on one history and are strongly
+correlated, so they are worth materially less than five independent replications, a
+dependence the pooled endpoint prices through the joint bootstrap and
+\Cref{sec:rep-pooling} examines directly. Ordering quality and portfolio quality are
+measured on the same score vectors and are not assumed to agree; where they diverge, the
+divergence is the object of study, and \Cref{sec:rep-criteria} shows that much of the
+apparent gap dissolves once statistics of the same kind are compared.
+
+\paragraph{Reporting convention.}
+Sharpe ratios are invariant to any constant rescaling of the book; returns and
+drawdowns are not, and the realised volatility of the raw book differs across cells.
+Two bases are therefore in use, and which one applies depends on whether realised risk
+is the object being measured or an obstacle to measuring something else. Where a return
+or a drawdown is set against another at a common risk target (the width grid of
+\Cref{tab:width-gross}, the per-cell depths of \Cref{sec:rob-drawdown}), each series is
+first rescaled by a single scalar that sets its full-sample annualised volatility to
+$15\%$. Because that scalar is known only at the end of the sample, a rescaled figure
+is the one a manager would have recorded having chosen the right leverage in advance:
+a comparison device rather than an achievable result. Where realised risk is itself one
+of the quantities reported, the raw book is given instead (\Cref{tab:rep-primary},
+\Cref{tab:benchmark} and the leg decomposition of \Cref{tab:legs}), because a common
+target would normalise away the very thing being measured, and because only on the raw
+series do the two leg contributions sum to the book's own return. The return and
+drawdown columns of those tables are accordingly not comparable across cells on their
+own, which is why the volatility column sits beside them. Every table states which basis
+it is on, and every Sharpe ratio, contrast and standard error in this thesis is computed
+on the raw unscaled series and is untouched by the convention either way.
+
+\section{Ordering quality}
+\label{sec:rep-ordering}
+
+This section measures the score vectors alone: does the encoding change the ordering
+the model produces, and if so, in what respect.
+
+Two design points make the measurement clean. The universe holds $1000$ names at every
+rebalance, so the traded fraction $k=100$ is the top decile and a model with no skill
+scores a precision of $0.100$; every precision figure below can be read directly as a
+lift over chance. And the rank information coefficient is reported both
+over the full cross-section and \emph{within} each predicted tail. The distinction
+matters more than it may appear. The full-cross-section coefficient is dominated by the
+eight deciles the book never holds, so it can move for reasons the portfolio never
+experiences; the within-tail coefficient asks whether the model orders the hundred names
+it actually selects. For a fractile book the second is economically irrelevant by
+construction, since only membership matters, which is precisely why it is informative
+about \emph{where} the model's resolution sits. \Cref{tab:rep-quality} reports these
+statistics cell by cell and \Cref{tab:rep-ordering-delta} pools them with their
+inference; the paragraphs below read the pooled figures.
+
+\IfFileExists{tables/ordering_quality.tex}{\input{tables/ordering_quality}}{%
+\pend{\Cref{tab:rep-quality}: per-cell ordering statistics (full-sample rank IC, its
+dispersion and information ratio, within-tail IC, precision and recall at the traded
+fraction) across the three arms, regenerated by the pipeline.}}
+
+\IfFileExists{tables/ordering_inference.tex}{\input{tables/ordering_inference}}{%
+\pend{\Cref{tab:rep-ordering-delta}: pooled ordering levels by arm with HAC standard
+errors, and each statistic under the two steps of \eqref{eq:delta-decomp}, regenerated
+by the pipeline.}}
+
+\paragraph{The level of ranking skill does not move.}
+Pooled over the five neural objectives, the full-cross-section rank information
+coefficient is close to identical in all three arms, (\Cref{tab:rep-ordering-delta}), with the gradient-boosted control a little above them
+and the reference points of \Cref{sec:rep-benchmark} below all four: the linear
+anchors at roughly three fifths of the neural level, the momentum rule at a fifteenth of it
+(\Cref{tab:rep-quality}, \Cref{tab:benchmark}). The total contrast is $+0.00196$ with a HAC
+standard error of $0.00253$, $t=0.77$ and $p=0.4390$, and neither step is sharply resolved
+on its own, at $p=0.7505$ for the scale step and $p=0.0781$ for the shape step. On the
+statistic the applied literature most often selects models by, the three arms are
+indistinguishable.
+
+\paragraph{The coefficient is steadier, and only the first step makes it so.}
+The standard deviation of the monthly coefficient falls from $0.1063$ to $0.0899$ and
+then to $0.0892$. The pattern holds in every objective and is concentrated entirely in
+the first step, which compresses the dispersion by between $6.4\%$ for Margin ranking and
+$20.1\%$ for RankCosine, against between $0.2\%$ and $1.8\%$ for the second. Pooling the
+five per-objective log variance ratios, the scale step gives a ratio of standard
+deviations of $0.846$. The estimator is the one \Cref{sec:data-inference} defers to this
+point: a circular block bootstrap on the pooled log variance ratio, resampling the same
+six-month blocks as the Sharpe bootstrap over \num{2000} replications, with the standard
+error taken as the dispersion of the replicates. It returns a $t$ of $-7.84$ and no
+replicate of the two thousand as
+extreme as the point estimate ($p<0.0005$, the resolution of that bootstrap), and all
+five objectives reject equality of variances individually, the Pitman--Morgan paired-variance test, which assumes away the serial dependence the
+block bootstrap prices in, agreeing cell by cell, so the finding does not rest on the
+block length (\Cref{app:multiplicity}). At the shape step the pooled ratio is $0.992$ with $p=0.3695$ and no
+objective rejects.
+
+\paragraph{The information ratio of the coefficient.}
+Mean divided by standard deviation is the ranking analogue of a Sharpe ratio, and it is
+the ordering statistic that moves. It is $0.361$ in the percentile arm, $0.435$ in the
+scale-matched arm and $0.452$ in the inverse-normal arm. The scale step contributes
+$+0.0745$ ($t=3.18$, $p=0.0010$) and the shape step $+0.0166$ ($t=1.86$, $p=0.0635$), for
+a total of $+0.0911$ ($t=3.77$, $p=0.0005$). The total is one of only two ordering members
+of the exploratory family to survive the Benjamini--Hochberg correction of
+\Cref{sec:data-inference}, at an adjusted $p$ of $0.0057$;
+it is, on that evidence, the one ordering statistic the representation genuinely moves.
+Four fifths of the improvement is delivered
+by a transformation that cannot reorder anything. Since the mean coefficient is flat
+across the arms, this is a statement about stability and not about accuracy, and the
+compression works on both tails of the monthly distribution: the worst months are less
+bad, and the best months are less good by nearly as much. What the inverse-normal arm
+buys is a steadier coefficient rather than a better one.
+
+\paragraph{Membership at the traded fraction.}
+Precision is significantly above the $0.100$ no-skill benchmark in all three arms and
+markedly asymmetric between the tails, the bottom decile running roughly four percentage
+points above the top in every one (\Cref{tab:rep-ordering-delta}). The total contrast in the
+top decile is $+0.00341$ ($t=2.04$, $p=0.0411$) and, unlike everything above, it is the
+second step that is the better resolved: $+0.00142$ ($t=1.96$, $p=0.0499$) against
+$+0.00199$ ($p=0.1908$) for the first. That is a statement about precision and not about
+size, the second step being the smaller of the two. The bottom decile moves $+0.00298$ ($p=0.1519$) with neither
+step significant. Both totals are members of the \ExplFamilyN{}-contrast exploratory family
+of \Cref{sec:data-inference}, and neither survives the Benjamini--Hochberg correction at
+$q=0.10$ within it: the adjusted values are $0.1813$ for the top decile and $0.3684$ for
+the bottom. The membership result is therefore recorded as suggestive. It is
+worth recording because it is the only ordering statistic on which the shape of the
+mapping, rather than its magnitude, reaches conventional significance unadjusted. The
+shape step also moves the bottom-tail coefficient, as the next paragraph shows, though not by
+enough to separate it from zero.
+
+\paragraph{Where the resolution sits.}
+The within-tail coefficients are much smaller than the full-cross-section figure in both
+tails and all three arms (\Cref{tab:rep-ordering-delta}). Far less of the model's
+resolution lies in ordering the hundred names it selects than in separating them from
+the rest of the cross-section. For a book whose weights do not depend on the ordering
+inside a tail, which the inverse-volatility sizing of \Cref{tab:portfolioparams} is as
+much as equal weighting, that is the favourable configuration. The bottom tail is also
+the one place where the total conceals its parts: its contrast is $-0.00045$, indistinguishable from nothing, and is the sum of two
+movements of similar size, $+0.00471$ at the scale step and $-0.00516$ at the shape
+step, that happen to cancel.
+
+\paragraph{Asymmetry between the tails.}
+Bottom-decile precision exceeds top-decile precision by $+0.0411$ pooled over the fifteen
+neural cells, at $t=7.55$. No other contrast on a mean in this chapter comes close, and it
+clears the exploratory correction of \Cref{sec:data-inference} by the widest margin of any
+member. The models identify losers considerably more reliably than they identify
+winners, and the per-cell precisions of \Cref{tab:rep-quality} run the same way in every
+neural cell, so it is not the property of one objective or one arm. The asymmetry sits
+awkwardly against the implementation. It is the short leg that bears the borrow charge
+of \Cref{ch:frictions}, and the short leg carries a negative standalone Sharpe ratio
+in every cell, between $-0.292$ and $-0.414$ across the ten neural specifications and
+at no cell reaching conventional significance (\Cref{sec:con-legs}). The skill is concentrated
+where it is most expensive to monetise, and the
+finding is carried forward on that basis.
+
+\paragraph{What the section establishes.}
+Neither step changes the level of ranking skill by an amount the sample can resolve;
+what each does move is collected in \Cref{tab:rep-dissociation}.
+
+\section{Economic translation}
+\label{sec:rep-economics}
+
+The same score vectors are now run through the portfolio rules of
+\Cref{tab:portfolioparams}. \Cref{tab:rep-primary} reports the levels and
+\Cref{tab:rep-delta} the paired contrasts with their inference.
+
+\IfFileExists{tables/rep_primary.tex}{\input{tables/rep_primary}}{%
+\pend{\Cref{tab:rep-primary}: gross levels per objective across the three arms, with raw
+return and raw volatility, regenerated by the pipeline.}}
+
+\IfFileExists{tables/rep_delta.tex}{\input{tables/rep_delta}}{%
+\pend{\Cref{tab:rep-delta}: per-objective and pooled contrasts with Ledoit--Wolf HAC
+standard errors, studentised bootstrap intervals, and the Romano--Wolf secondary
+adjustment, regenerated by the pipeline.}}
+
+\paragraph{Levels.}
+The three arms occupy three non-overlapping bands of gross Sharpe ratio, though the
+margin that separates them is not uniform: the scale-matched arm clears the percentile
+arm by $0.111$ of Sharpe ratio at the closest point, whereas the inverse-normal arm
+clears the scale-matched arm by $0.012$, which is nothing at this sample length. The
+non-overlap is a description of the fifteen cells and not a claim that any two of them
+are separated by the evidence. Raw annualised return rises from a pooled
+$18.51\%$ to $20.19\%$ to $22.14\%$, and raw annualised volatility falls from $16.81\%$ to
+$15.24\%$ to $15.06\%$, so the ordering by arm is reproduced in both components
+separately, though as the tests below show the two components are not moved by the same
+step.
+
+\paragraph{The primary endpoint.} The pooled total contrast is $D=+0.370$ gross with a
+Ledoit--Wolf HAC standard error of $0.083$ at a Newey--West lag of $4$, $t=4.46$,
+studentised bootstrap $p<0.00025$ and interval $[+0.216,+0.523]$. Net of costs it is
+$D=+0.307$, standard error $0.078$, $t=3.92$, $p=0.00050$, interval $[+0.158,+0.457]$.
+This is a single pre-specified quantity and no multiplicity adjustment applies to it.
+
+The secondary family tells a less uniform story, and it is reported for that reason.
+Under the Romano--Wolf stepdown three of the five per-objective contrasts clear the $5\%$
+level gross and only two net, RankNet and LambdaRankIC surviving in both regimes and
+Soft-Spearman gross alone (\Cref{tab:rep-delta}, \Cref{app:multiplicity}). Only two of
+the five objectives are individually significant in both cost regimes, and the pooled
+estimate is no licence to read the effect into the remaining three.
+
+\paragraph{The decomposition, and what it costs the hypothesis.}
+\IfFileExists{tables/controls.tex}{\input{tables/controls}}{%
+\pend{\Cref{tab:controls}: Panel A, the decomposition of \eqref{eq:delta-decomp} pooled
+over the five objectives, gross and net; Panel B, the same steps re-estimated under the
+convergence-matched schedule, with the change in the gap between them. Regenerated by
+the pipeline.}}
+
+% \paragraph is a run-in heading: \@sect defers its \addcontentsline into
+% \@svsechd and fires it at the start of the text below, by which point the
+% caption of the float above has overwritten \@currentHref and the contents
+% line anchors on the table. \phantomsection restores an anchor of the
+% paragraph's own. Fixing it here rather than by moving the float declaration
+% leaves the float queue, and so the page, exactly as it was.
+\phantomsection
+Gross, the scale term is $\Delta^{\text{scale}}=+0.224$ with a standard error of
+$0.097$, $t=2.32$, $p=0.0197$ and interval $[+0.040,+0.409]$; the shape term at matched
+scale is $\Delta^{\text{shape}}=+0.146$, standard error $0.070$, $t=2.09$, $p=0.0652$,
+interval $[-0.009,+0.301]$. Net the pattern repeats with both terms weaker: $+0.188$
+($t=2.03$, $p=0.0447$) and $+0.119$ ($t=1.93$, $p=0.0747$), the scale term keeping an
+interval clear of zero at $[+0.004,+0.373]$ and the shape term not, at $[-0.013,+0.251]$. Which of the two is the larger, gross, is the
+part of this result that depends on where the sample stops: the ordering printed here
+holds at terminal dates from April 2025 and reverses at every one from July 2013 to
+March 2025, for the reason \Cref{sec:rob-limits} gives: the crossing sits inside the
+terminal drawdown, which the scale-matched arm weathered better than the percentile one.
+
+A pure rescaling of the inputs, one that cannot alter any ordering and to which the
+gradient-boosted control is provably indifferent, moves the traded outcome by more
+than the change in spacing does. The shape term is only marginally significant in either
+regime and its confidence interval contains zero in both. The tail spacing is therefore
+not established as the carrier of the effect, and no claim that it is the sole or
+demonstrated mechanism is made anywhere in what follows.
+
+What the larger step is instead is a question about the architecture rather than about
+the returns, and \Cref{app:activation} answers it from the network alone. The input scale
+governs how far the first block is driven into the curved region of its activation, and
+because the normalisation follows the activation rather than preceding it, nothing
+downstream undoes that. Measured at initialisation the scale step moves the first
+block's departure from an affine map and the shape step at matched scale leaves it where
+it found it (\Cref{sec:meth-2x2}), so the two steps take the same order in the
+diagnostic that they take in the Sharpe contrast: the step that changes how much of
+the network's nonlinearity is engaged is the larger and the better resolved, and the
+step that changes none of it is the smaller and the marginal one. Four cautions attach.
+The diagnostic is computed at initialisation and knows nothing about what these models
+went on to learn, so it is a mechanism consistent with the decomposition rather than a
+demonstration that the decomposition arises from it. The first-layer weights are free
+to adapt over the training budget and trained weights are not stored, so whether the
+gap survives ten epochs is open. The curve traced there is steep only between the two
+encodings a modeller would choose between and flattens on either side, so the channel is
+not monotone in input magnitude in any useful sense and multiplying the inputs by a
+larger constant again would not be expected to buy more. And the route it identifies is
+a property of this activation and this block order: it would be largely closed by a
+positively homogeneous activation, which is a prediction the design does not test.
+
+The split of the total into roughly three fifths and two fifths is a ratio of two
+estimated quantities and its sampling variability is much larger than the two point
+estimates suggest. What the chapter leans on is that the two steps are separately
+identified, and that they are identified as doing different things, which
+\Cref{sec:rep-channels} establishes.
+
+\subsection{What this means for a practitioner}
+\label{sec:rep-practice}
+
+Read as a decomposition, \eqref{eq:delta-decomp} allocates an effect between two steps.
+Read as advice, it says something narrower and more useful, and the reading costs nothing
+because the arm that delivers it is already estimated.
+
+The first step is standardisation. Going from the field's default encoding to the same
+encoding divided by its own standard deviation is worth three fifths of the total
+contrast in each regime at the full sample. Pooled over the five objectives it is
+positive in all ten of the width and weighting cells of \Cref{tab:app-cross-gross} and
+\Cref{tab:app-cross-net}, gross and net alike, running from $+0.256$ to $+0.039$ gross
+and from $+0.188$ to $+0.038$ net. It changes one constant. It fits nothing, so it
+cannot leak, and it leaves the ordinal content of the surface exactly where it found it.
+
+Its share of the total is not constant across the grid, running gross from four fifths at
+the quintile to about a third at $2.5\%$, and net from about three quarters to the same
+third. At $1\%$ the shape step turns negative and the total collapses to $+0.040$ gross
+and $+0.051$ net, a denominator too close to zero for the share to be identified. Nor is
+the sign constant cell by cell. Of the hundred individual objective-by-width-by-scheme
+cells across the two cost regimes, fourteen have the percentile arm ahead of the
+scale-matched one. They are not scattered: every one belongs to Soft-Spearman or
+RankCosine, the two listwise objectives, and ten of the fourteen sit at the $2.5\%$ or
+$1\%$ fractions. Both are also the objectives for which the fixed percentile target is
+itself an active channel, since their losses consume the encoded target numerically while
+the three pairwise losses are invariant to it (\Cref{sec:meth-target}); in those cells a
+target-encoding interaction cannot be separated from a representation effect, and the
+design holds the target fixed rather than identifying it. The recommendation below is a
+pooled one and should be read as such.
+
+None of this touches the advice, because the two steps are sequential rather than
+alternatives. Standardising comes first whichever of the two proves the larger, and its
+level, unlike its share, is stable: across the $153$ stopping dates of
+\Cref{sec:rob-limits} it runs from $+0.111$ to $+0.237$ gross and from $+0.075$ to
+$+0.203$ net at the traded decile, positive at every one. What the terminal date moves is
+how much the second step adds on top of it.
+
+The second step is the inverse-normal transform, and it is the one the design cannot
+underwrite. At matched scale it adds $+0.146$ gross and $+0.119$ net, with an interval
+covering zero in both regimes (\Cref{tab:controls}). It has the sign the tail-spacing
+claim of \Cref{hyp:representation} predicts in every objective, and this sample cannot
+separate it from nothing.
+
+Stated that way the finding is less exotic than the framing of the hypothesis and more
+directly usable. It is not that ranks should be mapped through $\Phi^{-1}$. It is that
+percentile ranks presented on $[-\tfrac12,\tfrac12]$ are presented at a scale this class
+of network does not handle neutrally, that correcting the scale recovers between
+roughly $0.25$ and $0.65$ of what the inverse-normal encoding delivers depending on where
+the sample is stopped, and that whether the remaining distance is worth anything is an
+open question rather than a result. \Cref{sec:concl-practice} carries the
+recommendation and \Cref{app:activation} the mechanism it points to.
+
+Two limits belong with it. The scale-matched arm was pre-specified as an identification
+device and not as a candidate specification, so reading it as advice is a reading of the
+pre-specified decomposition rather than a hypothesis this study set out to test; nothing
+was selected on its outcome, since all three arms are reported at every operating point,
+but no confirmatory claim attaches to the recommendation either. And the standardising
+constant is exact only because every column is a rank. On a surface carrying raw
+characteristics alongside ranked ones the same step would require an estimated scale, at
+which point the leakage question the analytic constant avoids would have to be answered.
+
+\subsection{Which channel carries each step}
+\label{sec:rep-channels}
+
+A Sharpe ratio can rise because the numerator rises or because the denominator falls, and
+the two readings are not equivalent: the first is a claim about selection, the second a
+claim about the risk of the resulting book. \eqref{eq:srdecomp} separates them exactly,
+and each is tested here in levels. The share each channel takes of a step is not
+identified at this sample length, its denominator being a Sharpe difference that passes
+close to zero in resampling. No proportions are quoted below.
+
+The return channel moves at the second step and not at the first. The pooled annualised
+mean return rises by $1.68$ percentage points at the scale step, with a HAC standard error
+of $1.51$, $t=1.11$ and $p=0.2651$, and by $1.95$ points at the shape step, standard error
+$0.80$, $t=2.44$ and $p=0.0146$. Per objective the shape step is individually significant
+for RankNet ($+2.95\%$, $p=0.0107$) and LambdaRankIC ($+2.45\%$, $p=0.0157$) and no
+objective is individually significant at the scale step. The total is $+3.63$ points
+($t=2.80$, $p=0.0050$).
+
+The volatility channel moves at the first step and not at the second. Pooling the five
+per-objective log variance ratios, the scale step gives a volatility ratio of $0.907$ with
+$t=-2.97$ and $p=0.0020$, and four of the five objectives reject equality of variances
+individually under the Pitman--Morgan test, at $p$-values between $0.00001$ and $0.0016$.
+The shape step gives $0.988$ with $p=0.5865$, and no objective rejects. Margin ranking is
+the exception at the scale step, with a ratio of $1.006$ and no reduction at all, as it
+is in the corresponding test on the full contrast. Over the two steps
+together the ratio is $0.896$ ($t=-4.23$, $p<0.0005$). Net of costs the same pattern holds,
+with the shape step's return effect at $+1.72$ points ($p=0.0318$) and its volatility
+ratio at $0.993$ ($p=0.7530$).
+
+Both movements rest on a test of their own, each absence measured against zero rather
+than inferred from the presence of the other. Separating the two steps from one another
+is a further question, and the last row of \Cref{tab:rep-dissociation} answers it for
+dispersion and not for the means. One consequence cuts in the
+hypothesis's favour and is easy to miss: the shape step's return effect ($p=0.0146$)
+is better resolved than the shape step's Sharpe contrast ($p=0.0652$). Combining a
+real movement in the numerator with a noisy absence in the denominator adds variance
+to the ratio, so the Sharpe understates how well that step is identified.
+
+The volatility reduction is measured under inverse-volatility sizing, so the branch
+\Cref{hyp:weighting} distinguishes is live: a reduction appearing only under that sizing
+rule would be an interaction with the construction rather than a property of the
+selection. It is settled in \Cref{ch:construction} by the primary endpoint re-struck under
+equal weighting, which is what the hypothesis names as the test. The comparison
+between the two schemes is a different quantity and sits in the exploratory tier, where
+\ExplWeightSig{} of \ExplWeightN{} attains significance under the Benjamini--Hochberg
+correction.
+
+\subsection{The training budget}
+\label{sec:rep-controls}
+
+The estimates above are taken at one fixed training budget, and a fixed ten-epoch
+schedule may measure the arms at different distances from their own optima. Under the
+one-standard-error rule of \Cref{sec:meth-epochs} each cell trains to its own validation
+optimum, and the contrast is re-estimated on that basis.
+
+The schedule is re-run for all five objectives in all three arms, so what is re-estimated
+is the decomposition and not only the total. Gross, the contrast keeps its sign in every
+objective, from $+0.203$ for margin ranking to $+0.394$ for RankNet, and pooled it stands
+at $+0.290$ against the fixed-budget $+0.370$, retaining $78\%$, with standard error
+$0.136$ and interval $[-0.009,+0.590]$. At this operating point it does not clear
+conventional significance, $p=0.0585$ gross and $p=0.1447$ net, and the reason is set
+out below: it is a property of the treatment rather than of the effect.
+
+The informative part is how that shortfall is distributed. $\Delta^{\text{scale}}$ falls
+from $+0.224$ to $+0.176$ and $\Delta^{\text{shape}}$ from $+0.146$ to $+0.115$
+(\Cref{tab:controls}, Panel B), retaining $78\%$ and $79\%$. Little follows from the
+closeness of those two proportions on its own. Each is a ratio of two estimated
+quantities and neither carries a standard error: across the five objectives the scale
+retention runs from $0.38$ to $1.09$ and the shape retention from $0.41$ to $3.79$, so
+two pooled ratios landing a point apart is arithmetic rather than evidence. What the
+question is actually about is the gap between the two steps, and that is a quantity with
+a distribution. Under the fixed budget the shape step sits $0.079$ below the scale step;
+under convergence matching it sits $0.061$ below. The change is $+0.018$ with standard
+error $0.139$ ($p=0.8988$), so gross the division of the total between the two steps does
+not move with the training budget. Net the change is larger, $+0.104$ against $0.136$
+($p=0.4501$), inside its own noise but not negligible as a point estimate; the closing
+paragraph of this subsection takes it up.
+
+That matters for the reading of \Cref{sec:rep-channels}, because the most natural
+objection to the scale step is that the two arms sit at different points of their own
+optimisation paths after the same number of epochs, so the scale-matched arm might
+simply be the further advanced of the two at ten. Were that the mechanism, letting every
+cell train to its own optimum should cost the scale step far more than the shape step.
+Gross it costs the scale step $0.049$ against the shape step's $0.031$. That difference
+runs in the direction the objection predicts, and it is an eighth of its own standard
+error, which is not the margin the objection needs.
+
+The wider standard errors are not a thinner sample. These cells average the same five
+seeds as every other neural cell, and the widening follows from the treatment itself.
+Re-tuning the epoch budget arm by arm makes the two books behave less alike: the paired
+correlation between them sits between $0.717$ and $0.779$ across the five objectives,
+against roughly $0.84$ under the fixed budget. A paired Sharpe difference is estimated
+the more precisely the more correlated its two legs are, so standard errors rise from a
+range of $0.104$ to $0.140$ up to $0.145$ to $0.246$ on contrasts of much the same size,
+and only RankNet and LambdaRankIC clear conventional significance individually
+($p=0.029$ and $p=0.015$). The same decorrelation reaches the pooled rows, and it reaches
+them unevenly. The standard error of the total rises from $0.083$ to $0.136$, while those
+of the two steps barely move, from $0.097$ to $0.104$ and from $0.070$ to $0.076$. A step
+spans one change of arm and the total spans two, so the total is where the lost pairing
+accumulates, and the total is accordingly the row whose interval widens, while each
+step is estimated about as sharply as it was before. The pooled sign is carried by all
+five; the individual intervals are simply wider.
+
+Net, the two steps come apart, and the ordering between them reverses.
+$\Delta^{\text{shape}}$ is almost untouched, $+0.113$ against $+0.119$, while
+$\Delta^{\text{scale}}$ retains under half of its fixed-budget value, $+0.077$
+against $+0.188$, so at this operating point the shape step is the larger of the two and
+the better resolved as well, at $p=0.095$ against $p=0.426$. The advantage the scale
+step buys is the one that costs absorb once each cell is trained to its own optimum,
+which is consistent with its being a volatility effect rather than a selection effect:
+\Cref{sec:rep-channels} locates the scale step in the risk of the book, and a risk
+advantage is worth less after a cost stack charged on turnover. The difference between
+the two steps moves by $+0.104$ in the process, from $-0.069$ to $+0.036$ in favour of
+the shape step, three quarters of its own standard error, so the reversal belongs to the
+point estimates rather than to what the sample resolves. It is nonetheless the second
+vantage point from which the division of the total does not hold, the first being the
+terminal date of \Cref{sec:rob-limits}; what survives both is the level of the scale
+step, which stays positive here as it does at every stopping date, and it is the level
+that \Cref{sec:rep-practice} reads as advice.
+
+The pooled shortfall of a fifth gross is not attributed here. It is small against
+standard errors of this size, and the design does not separate a genuine budget effect
+from the ordinary variation of a re-estimated optimum.
+
+\subsection{The path, turnover and the common drawdown}
+
+\Cref{fig:rep-equity} shows what these differences look like as a path instead of as a
+summary statistic. The question the figure answers is whether the arms are distinguished
+by a single episode or by a gap that accumulates gradually. A period-by-period
+attribution of the contrast is not reported, so the figure is read for shape. Two facts
+bear on the question from opposite sides. The gap is not the property of one decade:
+pooled over the five objectives it is $+0.443$ before 2010, $+0.396$ through the 2010s
+and $+0.331$ in the 2020s, so it narrows without closing. Against that, part of the
+separation is visible in the terminal episode, where on the volatility-scaled series the
+inverse-normal arm loses less over calendar
+2025 for RankNet (\EpRankNetInt{} against \EpRankNetPct{}), LambdaRankIC
+(\EpLambdaRankICInt{} against \EpLambdaRankICPct{}) and Margin ranking
+(\EpMarginInt{} against \EpMarginPct{}), and more for Soft-Spearman
+(\EpSoftSpearmanInt{} against \EpSoftSpearmanPct{}) and RankCosine
+(\EpRankCosineInt{} against \EpRankCosinePct{}). That
+episode does not carry a common sign across objectives and cannot on its own be the source
+of the pooled contrast.
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{figures/fig_rep_equity.pdf}{%
+\includegraphics[width=\textwidth]{fig_rep_equity.pdf}}{%
+\fbox{\parbox{0.9\textwidth}{\small\textbf{[Pending sweep]}\; Figure regenerated by
+the pipeline.}}}
+\caption[Cumulative performance by representation arm]{Cumulative log return of the
+headline long-short book by representation arm over April 2003 to November 2025,
+averaged across the five neural objectives, gross and net of costs. All three arms
+of \Cref{tab:arms} are drawn, the scale-matched one dot-dashed between them, and
+each is identified by the in-panel legend. The vertical scale is common to both panels, so the
+compression of the net curves relative to the gross curves is the cost of trading the
+strategy and not an artefact of scaling.}
+\label{fig:rep-equity}
+\end{figure}
+
+\Cref{fig:rep-forest} plots the per-objective contrasts and their two components on a
+common scale. Every objective places the inverse-normal arm ahead in both cost regimes.
+Gross, the total contrasts are $+0.503$ for LambdaRankIC, $+0.481$ for RankNet, $+0.333$
+for Soft-Spearman, $+0.275$ for Margin ranking and $+0.257$ for RankCosine
+(\Cref{tab:rep-delta}); net, in that same order, $+0.434$, $+0.404$, $+0.252$, $+0.265$
+and $+0.183$, so that Margin ranking and Soft-Spearman exchange places. The magnitudes
+do not pattern by family. The pairwise family supplies both the two largest contrasts
+and, in Margin ranking, one of the two smallest, and the listwise pair straddles it.
+Pairwise and listwise objectives interleave rather than separate.
+
+The two components inherit the pooled ordering of \Cref{sec:rep-economics} objective by
+objective. Gross, the scale step is the larger of the two in all five objectives; net,
+in four, Soft-Spearman being the one cell where the shape step is larger. The
+per-objective intervals overlap heavily and no cell separates its own two steps, so
+this is the pooled result seen unpooled rather than five further findings.
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{figures/fig_rep_forest.pdf}{%
+\includegraphics[width=\textwidth]{fig_rep_forest.pdf}}{%
+\fbox{\parbox{0.9\textwidth}{\small\textbf{[Pending sweep]}\; Figure regenerated by
+the pipeline.}}}
+\caption[Representation contrasts by objective]{Paired Sharpe differences by ranking
+objective, gross and net, over the $272$ rebalances of April 2003 to November 2025.
+The heavy dark marker on each row is the total contrast $\Delta^{\text{repr}}$; the
+two lighter markers offset above and below it are the steps of
+\eqref{eq:delta-decomp}, the scale step from the percentile to the scale-matched arm
+and the shape step from the scale-matched to the inverse-normal arm. Bars are
+$\pm 1.96$ Ledoit--Wolf HAC standard errors, the pooled rows carry studentised
+bootstrap intervals, and the vertical rule marks zero. The individual
+intervals are wide at this sample length, which is why the pooled contrast and not any
+single cell is the primary endpoint. The per-objective split of the two steps appears
+here and in no table; \Cref{tab:controls} reports it pooled.}
+\label{fig:rep-forest}
+\end{figure}
+
+Turnover is higher in the inverse-normal arm for every objective, so the better-performing
+arm is also the more expensive one to trade, though the difference between the arms is
+small beside the turnover either of them runs. What that costs is settled in
+\Cref{ch:frictions} and taken up again in \Cref{sec:rep-carry}.
+
+The drawdown column moves with the Sharpe column only weakly, and for a reason that makes
+the comparison less informative than it appears: every one of the fifteen neural cells
+records its maximum drawdown in the same episode, in 2025, and none has recovered by the
+last observation. The gradient-boosted control, which is blind to the encoding, records
+it too. It is a
+short-leg event throughout, and \Cref{sec:rob-drawdown} decomposes it across every
+specification.
+
+\section{Why the two do not look alike}
+\label{sec:rep-criteria}
+
+Set the two preceding sections against one another and there is an apparent conflict.
+The level of ranking skill does not move at all, while the portfolio moves a great deal,
+and \Cref{fig:ic-rolling} shows that the first of those two statements holds month by
+month and not only on average. Read literally, the
+inverse-normal arm orders the cross-section no better than the percentile arm and builds
+a substantially better book out of an equally good ordering, which is the non-equivalence
+\eqref{eq:criteria-chain} asserts. Most of the gap, however, is an artefact of which two
+statistics have been placed side by side.
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{figures/fig_ic_rolling.pdf}{%
+\includegraphics[width=\textwidth]{fig_ic_rolling.pdf}}{%
+\fbox{\parbox{0.9\textwidth}{\small\textbf{[Pending sweep]}\; Figure regenerated by
+the pipeline.}}}
+\caption[Rolling mean rank IC by representation arm]{Trailing twenty-four-month mean of
+the monthly rank information coefficient, averaged across the five neural objectives, for
+the two arms a modeller would choose between. The two series track each other through the
+sample, the gap between them averaging $0.008$ in absolute value against a level near
+$0.042$, which is the sense in which the pooled difference of $+0.0020$ is small. Both
+decline over the sample and both reach their lowest reading in February 2020, the
+percentile arm at $-0.006$ and the inverse-normal arm at $+0.004$; the percentile arm is
+the only one that falls below zero, and it does so in five months of that year.
+\Cref{fig:ic-dispersion} tracks the dispersion of the same coefficient, which separates
+the arms far more cleanly than the level does.}
+\label{fig:ic-rolling}
+\end{figure}
+
+\paragraph{Comparing like with like.}
+A Sharpe ratio is a mean divided by a standard deviation. The mean rank information
+coefficient is a mean. The ordering statistic that corresponds to a Sharpe ratio is the
+information ratio of the coefficient, and it rises by $25\%$, from $0.361$ to $0.452$,
+against the Sharpe ratio's $34\%$. Measured the same way, the two criteria move by
+comparable amounts and in the same direction, and the divergence largely dissolves. What
+remains of it is the ordinary observation that a risk-adjusted statistic and a raw one
+need not agree.
+
+\paragraph{What each step moves.}
+\Cref{tab:rep-dissociation} sets the four measurements against each other, and row by
+row the pattern is clean: the scale step moves the two dispersions and neither mean, the
+shape step moves the two means and neither dispersion.
+
+That pattern is not by itself a dissociation. Each of those rows tests one step against
+zero, and a claim that the two steps move different things is a claim about the difference
+between them, which no row above tests. The distinction decides the matter here: on the
+return column the two estimates are $+1.68\%$ and $+1.95\%$, and what separates them is
+that one clears $5\%$ and the other does not. The last row of the table tests the
+difference itself, and it divides the claim in two.
+
+On dispersion the claim holds, decisively on the score vectors and marginally on the
+book: the two steps differ in what they do to the steadiness of the coefficient by a
+ratio of $1.172$ ($p<0.001$), and in what they do to the volatility of the book by
+$1.089$ ($p=0.084$). On the means it does not hold. The gap between their return effects
+is $+0.27$ percentage points against a standard error of $2.03$, and the gap between
+their effects on the mean coefficient is $+0.00041$ ($p=0.869$); at a standard error
+seven times the estimate this sample is not close to resolving either. What the scale
+step acts on is established by its own rows, and \Cref{sec:rep-controls} and
+\Cref{sec:rob-drawdown} rest on that. Whether the shape step acts on the means instead of
+on the same channel is a question this evidence leaves open.
+
+\IfFileExists{tables/rep_dissociation.tex}{\input{tables/rep_dissociation}}{%
+\pend{\Cref{tab:rep-dissociation}: each step against the ordering statistic and the
+Sharpe component it moves, with the paired tests, regenerated by the pipeline.}}
+
+\paragraph{One fact seen twice, not two facts.}
+The two levels of the chain are linked, and tightly enough that the agreement between
+them is worth less than it looks. Regressing the monthly book return on the monthly coefficient
+cell by cell gives a slope invariant across the arms to within $0.006$
+(\Cref{app:multiplicity}). Applying the square of the common slope to the
+measured fall in the variance of the coefficient accounts for $51.1$ of the $56.4$ squared percentage
+points by which the annualised variance of the book falls, or $91\%$, with a bootstrap
+$95\%$ interval of $[59\%,160\%]$. The improvement in the information ratio of the coefficient and
+the improvement in the Sharpe ratio are therefore substantially the same observation
+recorded at two points in the chain, and the chapter treats them as one piece of evidence
+rather than two.
+
+\paragraph{What survives as a genuine non-equivalence.}
+One comparison in the study resists every reconciliation above, and it does not involve
+the treatment. The gradient-boosted control has the highest mean rank information
+coefficient of any specification reported, $0.0439$, and, at the traded decile under
+inverse-volatility sizing, a gross Sharpe ratio of $+1.335$ that falls below every
+inverse-normal neural cell, which run from $+1.398$ to $+1.586$. The
+reason is visible in the same statistic this chapter has been tracking: the dispersion of
+its coefficient is $0.1034$, which is a percentile-arm figure, so its information ratio
+is $0.424$ and sits inside the inverse-normal range of $0.421$ to $0.466$ despite carrying
+the best mean coefficient in the study. A learner invariant to the encoding never receives
+the stability the encoding confers, and its ordering is accurate on average and unsteady
+month to month. That is the cleanest
+instance of \eqref{eq:criteria-chain} the study produces: the criterion the applied
+literature selects on ranks this specification first, and the portfolio ranks it below
+seven others. The same observation carries a second reading, taken up in
+\Cref{sec:rep-competitor}: the specification the applied criterion ranks first is also
+the study's strongest comparator, and what places it below the inverse-normal arm is
+precisely the stability the encoding supplies and invariance denies.
+
+\Cref{fig:criteria-scatter} makes the same point without any inference. Realised
+volatility tracks the Sharpe column far more closely than the coefficient does: the
+inverse-normal arm runs at lower annualised volatility than the percentile arm for all
+five objectives, and it is the arm with the higher Sharpe ratio in every case. Neither
+statistic orders the cells on its own: at the traded decile the gradient-boosted
+specification runs a higher realised volatility than any neural cell and still out-earns
+the entire percentile arm (\Cref{tab:app-cross-gross}). Risk is the better predictor of
+the two, but it is a predictor within the comparison and not a general one, and neither
+ordering holds at every fraction of the grid.
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{figures/fig_criteria_scatter.pdf}{%
+\includegraphics[width=\textwidth]{fig_criteria_scatter.pdf}}{%
+\fbox{\parbox{0.9\textwidth}{\small\textbf{[Pending sweep]}\; Figure regenerated by
+the pipeline.}}}
+\caption[Ranking quality and portfolio quality across the grid]{Each point is one sweep
+cell at the headline width and weighting, gross. Left: gross Sharpe against
+full-cross-section rank IC. Right: the same Sharpe ratios against realised annualised
+volatility. The seventeen cells are the fifteen neural ones and the two arms of the
+gradient-boosted control. The control carries the marker of its own arm rather than one
+of its own, and its two arms coincide to the last digit on all three coordinates, so it
+appears as the single rightmost point of each panel with the percentile marker hidden
+beneath the inverse-normal one. $\rho$ is the correlation across the seventeen cells,
+and at that count neither $\rho$ is sharply estimated. The contrast between the panels is
+\eqref{eq:criteria-chain}: the portfolio outcome may track the risk the book ran more
+closely than the accuracy of the ordering behind it.}
+\label{fig:criteria-scatter}
+\end{figure}
+
+\Cref{fig:ic-dispersion} shows the mechanism directly, tracking the dispersion of the
+coefficient and the volatility of the book through the sample rather than summarising each
+in one number. The percentile arm runs above the midpoint of the other two in
+\DissICShare{} of months on the left and \DissVolShare{} on the right, and the
+scale-matched and inverse-normal lines are close to indistinguishable in both, which is
+the dissociation of \Cref{tab:rep-dissociation} at monthly frequency. The two gaps are
+not one series drawn twice. They correlate at \DissGapCorr{} across the sample, and the
+episodes in which each is widest do not coincide: the dispersion gap is at its widest
+across 2016 and 2017, the volatility gap in the first months of 2021. Both consequences
+follow from the same step without arriving on the same schedule.
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{figures/fig_ic_dispersion.pdf}{%
+\includegraphics[width=\textwidth]{fig_ic_dispersion.pdf}}{%
+\fbox{\parbox{0.9\textwidth}{\small\textbf{[Pending sweep]}\; Figure regenerated by
+the pipeline.}}}
+\caption[Dispersion of the rank IC and volatility of the book]{Left: trailing
+twenty-four-month standard deviation of the monthly rank information coefficient by
+representation arm, averaged across the five neural objectives. Right: trailing
+twenty-four-month annualised volatility of the corresponding long-short book. Each panel
+averages a per-objective rolling statistic across the five objectives, which is the
+pooling operator used throughout. The two panels track the same mechanism at two points
+in the chain, and the gap between the percentile arm and the other two is present in
+almost every month of both without the two gaps widening on the same schedule.}
+\label{fig:ic-dispersion}
+\end{figure}
+
+\section{The gradient-boosted invariance control}
+\label{sec:rep-tree}
+
+The two gradient-boosted cells are read against \Cref{hyp:invariance}:
+\Cref{sec:meth-tree} predicts a contrast close to zero, with any residual
+attributable to histogram binning and floating-point representation, and
+\Cref{tab:rep-tree-read} fixes how each outcome is read. The control is estimated in
+the two base arms, the scale-matched arm having no gradient-boosted counterpart, and
+it tests whether the neural result is a representation effect or an implementation
+artefact.
+
+\begin{table}[!htbp]
+\centering
+\caption[Reading the invariance control]{Pre-specified interpretation of the
+gradient-boosted control. The mapping from outcome to inference is fixed before the
+estimates are inspected.}
+\label{tab:rep-tree-read}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}p{0.34\textwidth}p{0.58\textwidth}@{}}
+\toprule
+\textbf{Observed pattern} & \textbf{Inference} \\
+\midrule
+Neural effect material, tree contrast near zero &
+Consistent with the optimisation-geometry mechanism of
+\Cref{sec:lit-representation}. The encoding changes how a smooth estimator fits, not
+what it was told. \\
+\midrule
+Neural effect material, tree contrast also material &
+Points to an implementation artefact upstream of the estimator, since no information
+distinguishes the two arms for a threshold learner. The neural result would not be
+interpretable as a representation effect. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The control returns the first row of \Cref{tab:rep-tree-read}, and it returns it
+exactly. Its contrast is $0.000$ in both cost regimes rather than merely small: the
+gradient-boosted cell records the same gross and net Sharpe ratio under both arms, and
+its mean rank information coefficient, its dispersion, its maximum drawdown and its
+calendar-2025 return are identical in both. The agreement reaches below the reported
+figures: \Cref{app:tree} compares the two fitted arms field by field across all $214$
+trees of all five seeds in the retained fit, where everything that determines a
+prediction is identical and only the split thresholds differ, in encoding units. It is
+therefore a prediction that was tested rather than an identity that had to hold:
+\Cref{sec:meth-tree} names two channels through which it could have failed, and both
+measure at zero here. On that evidence the neural estimates of \Cref{sec:rep-economics}
+are not an implementation artefact upstream of the estimator, and the arm assignment
+reaches the models through the encoding alone: the tree shares the panel, the labels,
+the folds, the seeds and the portfolio construction, is blind to the encoding, and
+registers nothing.
+
+The same cell has a second use, which \Cref{sec:meth-tree} fixed in advance and which
+\Cref{sec:rep-competitor} takes up: being blind to the encoding is what makes it a
+control here, and it is also the strongest specification in the study against which the
+neural cells can be set. The two readings are kept apart because only the first belongs
+to a hypothesis.
+
+\section{Calibration against external reference points}
+\label{sec:rep-benchmark}
+
+Everything reported so far is an internal comparison, and a Sharpe ratio read on its own
+carries no scale. \Cref{tab:benchmark} sets the fitted models against three reference
+points of increasing strength: the twelve-month momentum rule of \eqref{eq:mom}, the two
+linear anchors of \Cref{sec:meth-linear}, and the gradient-boosted ranker. All three are
+replayed through the identical universe, sector demeaning, selection rule, weighting and
+cost stack, so the only thing that differs is what produced the scores.
+
+\subsection{A naive rule}
+
+The naive rule is weak on this sample: the 12--1 momentum sort earns a gross Sharpe
+ratio of $+0.130$ and a net one of $-0.085$, on a rank information coefficient, realised
+volatility and maximum drawdown far worse than any fitted specification
+(\Cref{tab:benchmark}). Those last two carry the common gross
+exposure of \Cref{tab:portfolioparams}, as every raw figure in the table does, so the
+$-87.8\%$ is a levered drawdown on a book running more than half again the volatility
+of the most volatile fitted one, and is read against the other raw drawdowns rather
+than as an unlevered loss. The book-level check is decisive for
+the fitted models and informative about the linear ones. The final column of
+\Cref{tab:benchmark} correlates each book's gross monthly return series with the
+benchmark's. For the neural composites and the gradient-boosted control it is slightly
+negative. Those models are not an expensive reconstruction of the momentum sort;
+whatever they are trading is close to orthogonal to it. The linear anchors do not
+behave that way: both correlate positively with the benchmark, the elastic net markedly
+so, so a penalised linear model on this surface holds a book that moves materially with
+the momentum sort while the fitted neural models do not. The orthogonality is a property
+of the estimator rather than of the characteristic surface it reads.
+
+\IfFileExists{tables/benchmark.tex}{\input{tables/benchmark}}{%
+\pend{\Cref{tab:benchmark}: the 12--1 momentum sort against the fitted models through
+the identical pipeline, regenerated after the definitive runs.}}
+
+The correct claim from a weak benchmark is the narrow one. The sample opens in $2003$, so it contains the 2009 momentum
+crash and the decade of regimes hostile to momentum that followed, and the sector demeaning
+imposed for comparability strips the industry component that carries much of the raw
+premium. The comparison establishes that the reported performance is not a momentum premium
+in disguise rather than that the models beat momentum by the printed margin. One piece of
+evidence speaks to the book-level question in the specified direction: in the six-factor
+attribution of the RankNet inverse-normal book, run on the volatility-rescaled series of
+\Cref{sec:rep-estimands}, the momentum loading is $-0.033$ with $t=-0.30$,
+indistinguishable from no exposure at all, against an annualised alpha of $+18.17\%$
+($t=5.41$) and a dominant profitability loading of $+0.895$ ($t=7.21$). That exposure is
+large and it is not what the book earns: RMW returned $+2.41\%$ a year over the
+evaluation window, so the loading accounts for some $+2.2$ percentage points of annual
+return against the alpha above. The book is exposed to profitability without being a
+repackaging of it.
+
+The benchmark's turnover runs well below that of the fitted books, as a twelve-month sort
+must, and \Cref{sec:rob-subperiods} takes up the comparison at the level of subperiods.
+
+\subsection{The linear anchors}
+
+The linear anchors are the harder reference point, and they are where
+\Cref{sec:meth-linear} said the level would be read. Fitted on the identical surface under the folds, target encoding and portfolio rules of
+the fixed surface, ordinary least squares is the stronger anchor, and against its two arms
+the pooled inverse-normal neural Sharpe is worth between roughly one and a half and two
+times the gross ratio and between two and a half and three and a quarter times the net
+one (\Cref{tab:benchmark}). Two
+qualifications travel with that comparison. Each anchor is a single deterministic fit
+while every neural figure is a five-seed ensemble, and \Cref{sec:rob-seeds} shows that
+the ensemble is not neutral here, so part of the gap is an ensembling effect this design
+does not separate from the model class. And neither anchor is tuned beyond the penalty
+the elastic net selects on validation rank information coefficient, so what is compared
+is a linear model at conventional settings against a neural one at conventional
+settings, which is the fixed-surface rule of \Cref{sec:meth-fixedsurface} applied across
+families rather than a contest between two tuned alternatives.
+
+\subsection{The gradient-boosted ranker as a comparator}
+\label{sec:rep-competitor}
+
+The linear anchors set a floor and the momentum rule sets a lower one. The
+gradient-boosted ranker is the only specification in the study that competes. On the
+identical surface it earns a gross Sharpe ratio of $+1.335$ and a net ratio of $+0.881$,
+against a pooled $+1.471$ and $+0.932$ for the inverse-normal neural cells and a pooled
+$+1.102$ and $+0.625$ for the percentile ones. Gross, every one of the five
+inverse-normal cells is ahead of it, from $+1.398$ to $+1.586$, and every one of the
+five percentile cells is behind it, from $+1.009$ to $+1.174$; the scale-matched arm
+straddles it, three cells below and two above. Net the tree clears every
+percentile and every scale-matched cell, the latter a change from gross, and four of the
+five inverse-normal cells clear the tree, the fifth falling just short at $+0.865$
+(\Cref{tab:app-cross-gross,tab:app-cross-net}). Neither turnover nor return is what
+separates the two families: the tree runs $2.76$ against $2.74$ for the inverse-normal
+arm and earns more than any neural cell in either arm, and what places it below the
+inverse-normal one is realised volatility. Both orderings are struck under
+inverse-volatility sizing, and it is the inverse-normal half of each that does not
+survive the change of weighting scheme. Under equal weighting the control still clears
+every percentile cell gross and net, while the same three inverse-normal cells fall below
+it in each regime. The pooled margin of the arm over the control accordingly narrows from
+$+0.136$ to $+0.054$ gross and turns from $+0.052$ to $-0.014$ net.
+
+The comparison is not tilted towards the network. As \Cref{sec:meth-tree} records, the
+tree's capacity is selected fold by fold on the validation rank information coefficient
+under early stopping, while every neural cell trains for a fixed ten epochs and deploys
+the last of them. The family that wins gross is the family that was denied the
+selection.
+
+Realised risk is the statistic this chapter has been tracking throughout, and
+\Cref{sec:rep-criteria} states it: a learner invariant to the encoding cannot receive
+what the encoding confers. The neural
+family's advantage over the tree is accordingly not a property of the architecture
+standing on its own: it is absent in the percentile arm, where the tree is ahead of every
+cell at the traded decile, and it appears only once the encoding is changed.
+
+The reading is bounded on four sides, and none of them is small. The gradient-boosted
+cell belongs to no inference family, by the pre-specification of
+\Cref{sec:data-inference}, so no test is attached here and none is computed; admitting
+the contrast to a family after the estimates were read would move the thresholds
+carrying the other members. One tree configuration is not the tree family, and no search
+was run over it. The net margin, $+0.052$ pooled, is not a quantity this sample can
+resolve. The ordering itself is specific to the weighting scheme it is struck under,
+reversing in sign net under equal weighting. What the comparison licenses, once execution
+is priced, is therefore a claim about the gross ordering at one operating point and about
+the mechanism behind it, and not a claim about which family an investor should run.
+
+\section{Mechanism in the fitted function}
+\label{sec:rep-mechanism}
+
+\Cref{tab:rep-mechanism} reports the diagnostics that distinguish a genuine change in
+what the model selects from a rescaling of what it already selected. Seed dispersion and
+score correlation are reported across all three arms, so that each can be attributed to
+one step of \eqref{eq:delta-decomp} rather than to the total alone; overlap and return
+correlation are struck on the total contrast.
+
+\IfFileExists{tables/rep_mechanism.tex}{\input{tables/rep_mechanism}}{%
+\pend{\Cref{tab:rep-mechanism}: per-objective score agreement between arms, long-decile
+overlap, return-series correlation, and seed dispersion, regenerated by the
+pipeline.}}
+
+\paragraph{Book agreement between arms.}
+\Cref{tab:rep-mechanism} reports the within-date score correlation between arms, the
+share of names their long deciles hold in common, and the correlation of their monthly
+return series. Identical ordinal information does not produce an identical book.
+Read across the three arms, the score correlations place the scale-matched book much
+nearer the inverse-normal one than the percentile one: the correlation runs between
+$0.931$ and $0.952$ across the second step against between $0.857$ and $0.892$ across
+the first, in every objective. Most of the distance the encoding travels in score
+space is therefore travelled by the change of scale, which is where
+\Cref{sec:rep-economics} also locates the larger half of the Sharpe contrast.
+The evidence that the change is a genuine one rather than a rescaling is indirect, and it
+is quantified. Two specifications that receive identical ordinal information produce books
+of materially different realised risk, from $17.60\%$ to $15.35\%$ annualised volatility
+for RankNet and from $16.27\%$ to $14.38\%$ for LambdaRankIC, and materially different
+drawdowns; a rescaling of a common ordering could not do that. The gradient-boosted
+control shows what a genuinely common ordering yields, namely the same Sharpe ratio,
+the same drawdown and the same ordering statistics in both arms, and the linear anchors
+show that the feature surface alone does not produce the effect either,
+the contrast being $+0.056$ for ordinary least squares and $-0.186$ for the elastic net.
+Neither reproduces it: the first is nothing and the second, though larger in magnitude
+than the shape step under study, runs the other way, and nothing here explains why. Both are
+single deterministic fits carrying no test, and what they establish is a sign and not a
+magnitude. The
+representation effect lives in the neural fitted function, not in the data it is fitted to.
+
+\paragraph{Seed dispersion and ensembling.}
+Cross-seed dispersion is reported by arm and objective in \Cref{tab:rep-mechanism},
+and it runs higher in the inverse-normal arm than in the percentile arm for every
+one of the five objectives. The third arm locates the increase precisely: the
+scale-matched dispersion is indistinguishable from the inverse-normal one in all five
+objectives, differing by at most $0.0012$, so the whole of the rise arrives with the
+change of scale and the change of shape adds nothing to it. The comparison carries no
+test, so it is consistent with a rougher optimisation landscape at the larger input
+scale without establishing one. The seed
+dimension is characterised in \Cref{sec:rob-seeds} from the stored per-seed score
+vectors; the result that matters here is that the contrast at a single seed is
+roughly half its five-seed value, so what \Cref{sec:rep-economics} reports is the
+effect of the representation on a five-member rank-averaged ensemble, not on a
+single network.
+
+\section{Pooling across objectives}
+\label{sec:rep-pooling}
+
+Everything reported above is pooled over the five ranking objectives, and everything in
+the chapters that follow is too. A pooled figure carries a claim: that the objectives
+respond to the treatment closely enough for one number to stand for five. The claim is
+substantive, since the design spans five objectives, three arms, five traded widths, two
+weighting schemes and three cost regimes, and it is what allows a dozen numbers to speak
+for several hundred.
+
+The machinery of \Cref{sec:data-inference} is turned on a different axis: within each
+arm, all ten pairwise differences between objectives are estimated on the paired
+monthly series under the same bootstrap and stepdown. A second family asks whether
+the effect of the representation is itself the same across objectives, which for a
+Sharpe ratio is a difference of two Sharpe differences and is bootstrapped directly.
+\Cref{tab:rep-pooling} reports both families.
+
+\IfFileExists{tables/rep_pooling.tex}{\input{tables/rep_pooling}}{%
+\pend{\Cref{tab:rep-pooling}: within-arm homogeneity of the five objectives, in levels and
+in contrasts, for the Sharpe ratio and each ordering statistic. Regenerated by the
+pipeline.}}
+
+On the Sharpe ratio the objectives are indistinguishable. Not one of the sixty pairwise
+level comparisons attains significance in any arm or either cost regime, and not one of
+the differences of differences does at any of the three steps, the largest $|t|$
+anywhere being $1.84$ (\Cref{tab:rep-pooling}). The mean rank information coefficient
+and its information ratio repeat the pattern exactly.
+
+That second family is also the evidence for \Cref{hyp:robustness}. The hypothesis asks
+whether the effect is a property of the representation rather than of one loss surface,
+and the answer it wants is not that the five objectives perform alike but that the
+representation moves them alike. On the Sharpe ratio it does, in both cost regimes and at
+each step of \eqref{eq:delta-decomp}, which is what \Cref{sec:rep-economics} shows from
+the other direction when every objective places the inverse-normal arm ahead. The sign is
+common to all five and the size is not distinguishable between them.
+
+Precision does not. In levels the objectives genuinely differ in how accurately they
+populate a decile, with between three and six of the ten pairs separated inside each arm
+and $t$-statistics reaching $11.2$, RankNet against LambdaRankIC the dominant pair
+throughout (\Cref{tab:rep-pooling}). Yet the contrasts pool cleanly: none of the ten
+differences of differences is significant at any step for either tail. The objectives
+disagree about the level of membership accuracy they achieve and agree about how much
+the representation changes it. Pooling is therefore licensed for contrasts throughout
+and for levels everywhere except precision, which \Cref{tab:rep-quality} reports cell by
+cell for that reason.
+
+Two further checks bound what the non-rejections are worth. The first is a matter of
+magnitude: the spread between the best and worst objective within an arm is $0.165$,
+$0.101$ and $0.187$ in gross Sharpe, against a total representation contrast of $+0.370$.
+The axis being pooled over is smaller than the axis being tested, but only against the
+total. It is not smaller than the shape step at $+0.146$ in the two base arms, and that is
+the one place where objective heterogeneity and the effect are of the same order.
+
+The second check is that failing to reject equality is not the same as demonstrating it.
+A two-one-sided-test against a margin equal to the pooled contrast asks whether each pair
+is demonstrably closer together than the effect the study is trying to measure. Gross, all ten
+pairs are equivalent at the $5\%$ level in the percentile arm and all ten in the
+scale-matched arm, but only seven of ten in the inverse-normal arm. Net, where the margin is
+smaller, the counts fall to eight, nine and five.
+
+Two things keep those counts from being read as a positive result. The margin is not a
+constant: it is the primary endpoint, estimated on the same $272$ months as the pairs it
+bounds and carrying a standard error of $0.083$ gross and $0.078$ net, roughly a quarter
+of its own size, which the test treats as zero. And the ten per-pair tests carry no family
+correction, unlike the level and contrast rows above them in the same table. The nominal
+$5\%$ is therefore not the attained level, and since margin and pairs are estimated from
+the same months on overlapping books the error does not even have a signed direction. What
+survives is the conservative reading, which is the one this chapter takes: equivalence is
+harder to demonstrate in the stronger arm, and pooling in the inverse-normal arm rests on
+a non-rejection rather than on a positive result.
+
+A pooled figure in this thesis is always the mean of the five per-objective statistics,
+and the definition carries weight. Averaging the per-objective Sharpe ratios gives
+$1.102$, $1.326$ and $1.471$ across the three arms and a total contrast of $+0.370$; the
+Sharpe ratio of a single book formed from all five score vectors gives $1.169$, $1.430$
+and $1.592$ and a total of $+0.423$. The extra $14\%$ is the diversification of five
+imperfectly correlated books, which is not something the representation produced.
+
+The full per-objective cross is carried in \Cref{app:full-results} at every width.
+
+\section{What is carried forward}
+\label{sec:rep-carry}
+
+\Cref{ch:construction} and \Cref{ch:frictions} vary construction and cost at a fixed set
+of model specifications. All five objectives go forward, pooled as
+\Cref{sec:rep-pooling} licenses, and both base arms go forward with them. The
+construction and cost analyses therefore run on both sides of the contrast: a
+representation advantage that exists gross is worth reporting only if it survives
+construction and execution. Whether it does is a live question, because the
+inverse-normal arm is also the more expensive one to trade, and \Cref{sec:fric-bridge}
+prices the answer.
+
+The scale-matched arm stops here as a treatment. Its work in the design is finished once
+the decomposition of \eqref{eq:delta-decomp} has been estimated, and the construction and
+cost chapters vary their axes against the two arms a modeller would choose between rather
+than against three. That is a decision about what the following chapters test and not a
+judgement on the arm: as \Cref{sec:rep-practice} reads it, standardised percentile ranks
+are a specification anyone might deploy, and their record at every width and under both
+weighting schemes is in \Cref{tab:app-cross-gross} and \Cref{tab:app-cross-net} rather
+than in the chapters below. The one thing not available for it is the component-wise cost
+bridge of \Cref{sec:fric-bridge}, which the run computes for the two base arms alone.

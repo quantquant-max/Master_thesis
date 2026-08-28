@@ -1,0 +1,27 @@
+\begin{table}[!htbp]
+\centering
+\caption[Where the invariance control puts its weight]{\textbf{Total gain of the gradient-boosted control, by characteristic family.} Taken from the fitted boosters of the inverse-normal cell, averaged over the five seeds of the final fold, not from a probe refitted for the purpose. Averaging the twenty-three folds instead moves no characteristic's share by more than a third of a percentage point. Gain per feature divides the family share by the number of characteristics in it, so a merely large family does not look influential. The last column marks how firmly the upstream record is dated: trades stamp their own date, statements and analyst records can be revised. This describes where a tree spends its splits; it is not a test for lookahead, which no attribution method can perform.}
+\label{tab:app-importance}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrl@{}}
+\toprule
+\textbf{Family} & \textbf{Features} & \textbf{Gain share} & \textbf{Per feature} & \textbf{Dating} \\
+\midrule
+Fundamentals & 44 & 31.0\% & 0.70\% & Restatement risk \\
+Trend (MACD and moving averages) & 25 & 17.3\% & 0.69\% & Trade date \\
+Mean reversion: path shape & 15 & 11.0\% & 0.73\% & Trade date \\
+Risk and style & 14 & 11.0\% & 0.79\% & Trade date \\
+Liquidity and size & 12 & 7.8\% & 0.65\% & Trade date \\
+Analyst surprise & 12 & 6.6\% & 0.55\% & Revision risk \\
+Total momentum & 8 & 6.0\% & 0.75\% & Trade date \\
+Mean reversion: residual shocks & 6 & 3.7\% & 0.62\% & Trade date \\
+Residual momentum & 6 & 3.5\% & 0.58\% & Trade date \\
+Seasonality & 2 & 2.1\% & 1.05\% & Trade date \\
+\midrule
+\textbf{All} & 144 & $100.0$\% & 0.69\% & \\
+\bottomrule
+\end{tabular}
+\vspace{0.3em}
+\parbox{\textwidth}{\footnotesize The most important single characteristic carries 1.41\% of total gain and the Herfindahl index over the 144 characteristics is 0.0073, an effective count of 137. No characteristic is unused. The 56 characteristics whose availability is not fixed by a trade are 39\% of the surface and carry 37.6\% of gain, 0.671\% each against 0.709\% for the rest.}
+\end{table}

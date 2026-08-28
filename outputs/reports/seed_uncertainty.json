@@ -1,0 +1,96 @@
+{
+  "n_seeds": 5,
+  "width": 0.1,
+  "scheme": "inverse_vol",
+  "seed_count_curve": {
+    "1": {
+      "d_shape_mean": 0.19150109093839202,
+      "d_shape_sd_across_subsets": 0.12994480306636194,
+      "n_subsets": 25
+    },
+    "2": {
+      "d_shape_mean": 0.2794563204226263,
+      "d_shape_sd_across_subsets": 0.1104559714156051,
+      "n_subsets": 50
+    },
+    "3": {
+      "d_shape_mean": 0.3128258087573097,
+      "d_shape_sd_across_subsets": 0.12139501265343346,
+      "n_subsets": 50
+    },
+    "4": {
+      "d_shape_mean": 0.3387835501072843,
+      "d_shape_sd_across_subsets": 0.10681206974111745,
+      "n_subsets": 25
+    },
+    "5": {
+      "d_shape_mean": 0.3697980193172302,
+      "d_shape_sd_across_subsets": 0.11520633676779363,
+      "n_subsets": 5
+    }
+  },
+  "noise_floor": {
+    "single_seed_d_shape_sd_within_objective": 0.12432850147941961,
+    "implied_ensemble_se_if_independent": 0.05560139616973308,
+    "d_shape_at_m1_mean": 0.19150109093839202,
+    "d_shape_at_m5_mean": 0.3697980193172302,
+    "grows_with_ensemble_size": true
+  },
+  "per_objective": {
+    "ranknet": {
+      "d_shape_m1_values": [
+        0.2679,
+        0.1423,
+        0.329,
+        0.2134,
+        0.2207
+      ],
+      "d_shape_m1_sd": 0.06926916220082345,
+      "d_shape_m5": 0.4810403441831286
+    },
+    "lambdarankic": {
+      "d_shape_m1_values": [
+        0.0975,
+        0.135,
+        0.2845,
+        0.262,
+        0.2857
+      ],
+      "d_shape_m1_sd": 0.08977150611608803,
+      "d_shape_m5": 0.5028217450932033
+    },
+    "margin": {
+      "d_shape_m1_values": [
+        0.0099,
+        -0.0025,
+        0.3064,
+        0.1974,
+        0.0518
+      ],
+      "d_shape_m1_sd": 0.1343781089618257,
+      "d_shape_m5": 0.27536228396380946
+    },
+    "soft_spearman": {
+      "d_shape_m1_values": [
+        -0.0441,
+        0.1707,
+        0.3938,
+        0.0157,
+        0.2218
+      ],
+      "d_shape_m1_sd": 0.17368934432143865,
+      "d_shape_m5": 0.33281150430272555
+    },
+    "rankcosine": {
+      "d_shape_m1_values": [
+        0.0825,
+        0.2435,
+        0.5,
+        0.1894,
+        0.2131
+      ],
+      "d_shape_m1_sd": 0.15453438579692216,
+      "d_shape_m5": 0.2569542190432841
+    }
+  }
+}

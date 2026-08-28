@@ -1,0 +1,40 @@
+\begin{table}[!htbp]
+\centering
+\caption[Seed dispersion and the ensemble-size curve]{\textbf{The representation contrast $\Delta^{\text{repr}}$ across individual seeds, and across ensemble size.} Panel A gives the contrast computed from each seed on its own; the last column is the five-seed ensemble actually reported. Panel B averages over every subset of seeds of a given size, so the row at $m$ pools $\binom{5}{m}$ subsets in each of the five objectives. Both arms gain from averaging and the inverse-normal arm gains more, so the contrast widens monotonically in $m$ rather than converging to zero. A study run on one seed would have recovered roughly half of it. Dispersion is summarised by the mean of the five per-objective standard deviations, matching the pooling operator used throughout \Cref{ch:representation}.}
+\label{tab:app-seeds}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\makebox[\textwidth][l]{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\multicolumn{8}{@{}l}{\textbf{Panel A. $\Delta^{\text{repr}}$ by seed}} \\
+\addlinespace[0.2em]
+\textbf{Objective} & \textbf{Seed 1} & \textbf{Seed 2} & \textbf{Seed 3} & \textbf{Seed 4} & \textbf{Seed 5} & \textbf{SD} & \textbf{Five-seed} \\
+\midrule
+RankNet & $+0.268$ & $+0.142$ & $+0.329$ & $+0.213$ & $+0.221$ & $0.069$ & $+0.481$ \\
+LambdaRankIC & $+0.097$ & $+0.135$ & $+0.285$ & $+0.262$ & $+0.286$ & $0.090$ & $+0.503$ \\
+Margin ranking & $+0.010$ & $-0.003$ & $+0.306$ & $+0.197$ & $+0.052$ & $0.134$ & $+0.275$ \\
+Soft-Spearman & $-0.044$ & $+0.171$ & $+0.394$ & $+0.016$ & $+0.222$ & $0.174$ & $+0.333$ \\
+RankCosine & $+0.082$ & $+0.244$ & $+0.500$ & $+0.189$ & $+0.213$ & $0.155$ & $+0.257$ \\
+\midrule
+\textbf{Pooled} &  &  &  &  &  & $0.124$ & $+0.370$ \\
+\bottomrule
+\end{tabular}}
+\vspace{0.8em}
+\makebox[\textwidth][l]{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\multicolumn{5}{@{}l}{\textbf{Panel B. Ensemble size}} \\
+\addlinespace[0.2em]
+\textbf{Seeds $m$} & \textbf{Percentile} & \textbf{Inverse-normal} & $\Delta^{\text{repr}}$ & \textbf{Subsets} \\
+\midrule
+$1$ & $0.990$ & $1.182$ & $+0.192$ & $25$ \\
+$2$ & $1.050$ & $1.329$ & $+0.279$ & $50$ \\
+$3$ & $1.076$ & $1.389$ & $+0.313$ & $50$ \\
+$4$ & $1.081$ & $1.419$ & $+0.339$ & $25$ \\
+$5$ & $1.102$ & $1.471$ & $+0.370$ & $5$ \\
+\bottomrule
+\end{tabular}}
+\vspace{0.3em}
+\parbox{\textwidth}{\footnotesize Going from one seed to $m=5$ raises the percentile arm by $+0.111$ of Sharpe ratio and the inverse-normal arm by $+0.290$. The gap is $+0.192$ at $m=1$ against $+0.370$ at $m=5$, and it rises at every step in between. The two arms are equally noisy seed by seed: the mean within-objective standard deviation of the level is 0.161 for the percentile arm and 0.176 for the inverse-normal arm, so the widening is not a difference in seed stability.}
+\end{table}

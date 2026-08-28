@@ -1,0 +1,169 @@
+backtest:
+  adv_lookback_days: 20
+  apply_tx_costs: false
+  borrow_cost_bps_yr: 50.0
+  execution_lag_days: 1
+  gross_execution_lag_days: 0
+  gross_leverage_cap: 4.0
+  gross_return_convention: close_to_close
+  long_pct: 0.1
+  min_side_names: 10
+  net_execution_lag_days: 1
+  net_return_convention: open_to_close
+  per_asset_lev_cap: 5.0
+  pnl_aggregation: sum
+  sector_neutralize: demean
+  short_pct: 0.1
+  tx_cost_bps: 2.0
+  vol_target: 0.15
+  weeks_per_year: 12
+features:
+  aux_analyst_sources:
+  - sue
+  aux_fundamental_sources:
+  - mfr
+  - compustat
+  aux_industry_min_peers: 20
+  aux_industry_relative: true
+  aux_mfr_stale_days: 120
+  aux_publication_lag_bdays: 1
+  aux_recommendation_stale_days: 93
+  aux_stmt_stale_days: 548
+  aux_sue_stale_days: 548
+  drop_features: []
+  dynamic_feature_set_version: v2
+  enable_aux_analyst_features: true
+  enable_aux_fundamental_features: true
+  enable_dynamic_delta_features: true
+  enable_fundamental_features: true
+  enable_kaufman_er_feature: true
+  enable_max_feature: true
+  enable_mean_reversion_features: true
+  enable_risk_style_features: true
+  enable_seasonality_features: true
+  enable_sigma_feature: true
+  enable_size_liquidity_features: true
+  include_sector_onehot: false
+  macd_lags:
+  - 0
+  - 21
+  - 63
+  - 126
+  - 252
+  macd_pairs:
+  - - 8
+    - 24
+  - - 16
+    - 48
+  - - 32
+    - 96
+  max_window: 21
+  mean_reversion_include_overnight_intraday: true
+  mean_reversion_include_path_features: true
+  mean_reversion_include_trend_anchors: true
+  mean_reversion_residual_beta_lookback_days: 252
+  mean_reversion_residual_beta_min_obs: 126
+  mean_reversion_residual_windows:
+  - 5
+  - 10
+  - 21
+  model_feature_mode: normal_score
+  momentum_feature_type: residual_plus_raw
+  momentum_log_returns: true
+  no_gauss_features: []
+  output_rank_modes:
+  - normal_score
+  residual_factors:
+  - mkt_rf
+  - smb
+  - hml
+  - rmw
+  - cma
+  - mom
+  residual_momentum_lookback_days: 252
+  residual_momentum_min_obs: 126
+  residual_use_industry_factor: true
+  return_horizons:
+  - 63
+  - 126
+  - 252
+  risk_feature_windows:
+  - 63
+  - 252
+  short_return_horizons: []
+  vol_span: 63
+  winsor_hi: 1.0
+  winsor_lo: 0.0
+gpu:
+  cpu_threads: -1
+  device_id: 0
+  enabled: 'on'
+  use_quantile_dmatrix: true
+labels:
+  delisting_fallback_ret: -0.55
+  n_bins: 10
+  return_convention: close_to_close
+  strict_open_to_open: true
+model:
+  ensemble_method: rank
+  kind: mlp_lambdarank_ic
+  mlp:
+    activation: gelu
+    batch_queries: 4
+    dropout: 0.1
+    fixed_epochs: 10
+    grad_clip: 0.0
+    hidden_dims:
+    - 256
+    - 128
+    - 64
+    - 32
+    lambda_reduction: sum
+    learning_rate: 0.001
+    loss: soft_spearman
+    lr_scheduler: none
+    margin: 1.0
+    max_pairs_per_query: 32768
+    pair_sampling: uniform
+    sigma: 1.0
+    soft_rank_temperature: 1.0
+    target_rank_mode: gaussian
+    temperature: 1.0
+    training_schedule: fixed
+    use_layer_norm: true
+    weight_decay: 0.0005
+    weight_l1: 0.0
+  seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+paths:
+  aux_fundamentals_file: ../Data/rq7v2uonqqtvplwk_csv.zip
+  aux_ratios_file: ../Data/svjqs83lfowx3sl2_csv.zip
+  aux_recommendations_file: ../Data/skxnsjeoavdhvsfc_csv.zip
+  aux_sue_file: ../Data/buqtztlobmvczu60_csv.zip
+  data_file: ../Data/crsp_daily_delistings_unprocessed.parquet
+  data_source: crsp_parquet
+  ff_factors_daily_file: ../Data/F-F_Research_Data_5_Factors_2x3_daily.csv
+  ff_momentum_daily_file: ../Data/F-F_Momentum_Factor_daily.csv
+  output_dir: outputs
+splits:
+  embargo_days: 0
+  history_start: 1998-04-30
+  label_horizon_days: 23
+  min_train_weeks: 60
+  test_weeks: 12
+  val_weeks: 12
+stats:
+  newey_west_lag: 4
+universe:
+  adv_lookback_days: 20
+  history_lookback_days: 252
+  min_adv_dollar: 5000000
+  min_history_days: 252
+  price_floor: 5.0
+  rebalance_day_of_month: null
+  rebalance_freq: BME
+  top_n: 1000

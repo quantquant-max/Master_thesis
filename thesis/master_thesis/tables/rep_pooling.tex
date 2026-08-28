@@ -1,0 +1,28 @@
+\begin{table}[!htbp]
+\centering
+\caption[May the objectives be pooled?]{\textbf{Homogeneity of the five ranking objectives.} Arms are the percentile (pct), scale-matched (s.m.) and inverse-normal (int) encodings of \Cref{tab:arms}. Each entry counts, out of the ten pairwise objective comparisons, how many are significant at $5\%$ after a family correction taken off one joint circular block bootstrap. The correction is a Romano--Wolf stepdown for the two Sharpe rows and the information ratio at the level stage; every other entry carries a single-step maximum-statistic correction, which is uniformly the more conservative of the two. That includes both precision rows, which hold the only non-zero counts in the two blocks above the equivalence tests. \emph{Levels} compares the objectives inside an arm; \emph{contrasts} compares the effect of the representation across them --- a difference of two Sharpe differences on the Sharpe rows, of two mean differences on the rank IC and precision rows. A low count is what pooling requires: objectives may sit at different levels, as they do for precision, and still agree about the treatment. $|t|_{\max}$ is the largest $|t|$ in that family. The lower blocks add a two-one-sided-test count of pairs demonstrably closer than the pooled contrast, and the best-to-worst spread within an arm, to be read against a total of $+0.370$. The equivalence margin is the pooled contrast itself, estimated on the same months and carrying a standard error of $0.083$ gross and $0.078$ net that the test treats as zero; those counts are also the only ones in the table without a family correction, so both read as upper bounds.}
+\label{tab:rep-pooling}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+& \multicolumn{4}{c}{\textbf{Levels, within arm}} & \multicolumn{4}{c}{\textbf{Contrasts, across objectives}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+\textbf{Statistic} & pct & s.m. & int & $|t|_{\max}$ & scale & shape & total & $|t|_{\max}$ \\
+\midrule
+Sharpe, gross & 0/10 & 0/10 & 0/10 & 1.84 & 0/10 & 0/10 & 0/10 & 1.64 \\
+Sharpe, net & 0/10 & 0/10 & 0/10 & 1.78 & 0/10 & 0/10 & 0/10 & 1.61 \\
+Mean rank IC & 0/10 & 0/10 & 0/10 & 2.08 & 0/10 & 0/10 & 0/10 & 1.59 \\
+IC information ratio & 0/10 & 0/10 & 0/10 & 2.25 & --- & --- & --- & --- \\
+Precision, top & 6/10 & 3/10 & 5/10 & 8.33 & 0/10 & 0/10 & 0/10 & 2.34 \\
+Precision, bottom & 4/10 & 5/10 & 5/10 & 11.17 & 0/10 & 0/10 & 0/10 & 2.37 \\
+\midrule
+\multicolumn{9}{@{}l}{\emph{Pairs equivalent at the $5\%$ level}} \\
+\quad gross, margin $0.370$ & 10/10 & 10/10 & 7/10 & & & & & \\
+\quad net, margin $0.307$ & 8/10 & 9/10 & 5/10 & & & & & \\
+\addlinespace
+\multicolumn{9}{@{}l}{\emph{Within-arm spread, gross Sharpe}} \\
+\quad best $-$ worst objective & 0.165 & 0.101 & 0.187 & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}

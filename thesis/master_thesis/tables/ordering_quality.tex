@@ -1,0 +1,37 @@
+\begin{table}[!htbp]
+\centering
+\caption[Ordering quality across objectives and representation arms]{\textbf{Ordering quality, measured on the score vectors alone.} $\mathrm{IC}$ is the mean per-date Spearman correlation over the full cross-section, $\mathrm{sd}$ its dispersion across dates and $\mathrm{IR}$ their ratio. $\mathrm{IC}_L$ and $\mathrm{IC}_S$ are the same coefficient computed \emph{within} the $k=100$ names selected on each side; $P_L$ and $P_S$ are the precision of each predicted tail against the realised decile. The universe is exactly $1000$ names, so a no-skill model scores $0.100$. Recall matches precision to within $0.0002$ and is not printed. The scale-matched arm has no gradient-boosted counterpart.}
+\label{tab:rep-quality}
+\scriptsize
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{\textbf{Rank IC, full cross-section}} & \multicolumn{2}{c}{\textbf{Within tail}} & \multicolumn{2}{c}{\textbf{Precision}} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+\textbf{Objective} & \textbf{Arm} & mean & $\mathrm{sd}$ & $\mathrm{IR}$ & $\mathrm{IC}_L$ & $\mathrm{IC}_S$ & $P_L$ & $P_S$ \\
+\midrule
+RankNet & Percentile & 0.0395 & 0.1057 & 0.373 & +0.0086 & +0.0250 & 0.1111 & 0.1515 \\
+ & Scale-matched & 0.0396 & 0.0897 & 0.442 & +0.0070 & +0.0280 & 0.1138 & 0.1548 \\
+ & Inverse-normal & 0.0406 & 0.0887 & 0.458 & +0.0180 & +0.0279 & 0.1146 & 0.1542 \\
+\addlinespace
+LambdaRankIC & Percentile & 0.0389 & 0.1042 & 0.374 & +0.0048 & +0.0193 & 0.1040 & 0.1377 \\
+ & Scale-matched & 0.0396 & 0.0889 & 0.446 & +0.0022 & +0.0282 & 0.1040 & 0.1403 \\
+ & Inverse-normal & 0.0414 & 0.0888 & 0.466 & +0.0163 & +0.0123 & 0.1066 & 0.1406 \\
+\addlinespace
+Margin ranking & Percentile & 0.0352 & 0.0992 & 0.355 & +0.0145 & +0.0198 & 0.1047 & 0.1508 \\
+ & Scale-matched & 0.0365 & 0.0928 & 0.393 & +0.0195 & +0.0230 & 0.1094 & 0.1495 \\
+ & Inverse-normal & 0.0384 & 0.0911 & 0.421 & +0.0212 & +0.0255 & 0.1093 & 0.1496 \\
+\addlinespace
+Soft-Spearman & Percentile & 0.0391 & 0.1115 & 0.351 & +0.0064 & +0.0191 & 0.1129 & 0.1561 \\
+ & Scale-matched & 0.0396 & 0.0894 & 0.443 & +0.0206 & +0.0251 & 0.1144 & 0.1598 \\
+ & Inverse-normal & 0.0405 & 0.0888 & 0.456 & +0.0129 & +0.0176 & 0.1162 & 0.1619 \\
+\addlinespace
+RankCosine & Percentile & 0.0389 & 0.1109 & 0.351 & +0.0076 & +0.0213 & 0.1131 & 0.1556 \\
+ & Scale-matched & 0.0400 & 0.0886 & 0.452 & +0.0216 & +0.0238 & 0.1142 & 0.1579 \\
+ & Inverse-normal & 0.0405 & 0.0884 & 0.458 & +0.0128 & +0.0190 & 0.1162 & 0.1603 \\
+\addlinespace
+\addlinespace
+XGBoost (control) & Percentile & 0.0439 & 0.1034 & 0.424 & +0.0204 & +0.0354 & 0.1120 & 0.1588 \\
+ & Inverse-normal & 0.0439 & 0.1034 & 0.424 & +0.0204 & +0.0354 & 0.1120 & 0.1588 \\
+\bottomrule
+\end{tabular}
+\end{table}

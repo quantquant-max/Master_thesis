@@ -1,0 +1,35 @@
+\begin{table}[p]
+\centering
+\caption[Turnover across the traded-fraction grid]{\textbf{One-side net turnover per rebalance, for every specification at every traded fraction under both weighting schemes.} The unpooled version of the turnover column of \Cref{tab:width-gross}. Sharpe ratios across the same grid are in \Cref{tab:app-cross-gross} and \Cref{tab:app-cross-net} and are not repeated; the realised name count is fixed by the fraction on a universe held at \num{1000} names, so it is constant down every column and is not shown. Turnover is measured against the drifted book, so a position whose target weight is unchanged still contributes the trade that restores it.}
+\label{tab:app-width}
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\makebox[\textwidth][l]{%
+\begin{tabular}{@{}llrrrrrrrrrr@{}}
+\toprule
+ &  & \multicolumn{5}{c}{\textbf{Inverse-volatility}} & \multicolumn{5}{c}{\textbf{Equal}} \\
+\cmidrule(lr){3-7}\cmidrule(lr){8-12}
+\textbf{Objective} & \textbf{Arm} & $20\%$ & $10\%$ & $5\%$ & $2.5\%$ & $1\%$ & $20\%$ & $10\%$ & $5\%$ & $2.5\%$ & $1\%$ \\
+\midrule
+RankNet & Percentile & 2.292 & 2.648 & 2.905 & 3.108 & 3.338 & 2.202 & 2.560 & 2.826 & 3.044 & 3.296 \\
+ & Inverse-normal & 2.406 & 2.768 & 3.004 & 3.195 & 3.411 & 2.320 & 2.678 & 2.928 & 3.120 & 3.359 \\
+\addlinespace
+LambdaRankIC & Percentile & 2.293 & 2.656 & 2.925 & 3.140 & 3.379 & 2.217 & 2.583 & 2.858 & 3.082 & 3.343 \\
+ & Inverse-normal & 2.403 & 2.769 & 3.026 & 3.217 & 3.426 & 2.333 & 2.696 & 2.954 & 3.145 & 3.381 \\
+\addlinespace
+Margin ranking & Percentile & 2.269 & 2.631 & 2.892 & 3.076 & 3.290 & 2.174 & 2.543 & 2.807 & 2.999 & 3.239 \\
+ & Inverse-normal & 2.338 & 2.702 & 2.963 & 3.167 & 3.365 & 2.250 & 2.617 & 2.878 & 3.094 & 3.307 \\
+\addlinespace
+Soft-Spearman & Percentile & 2.310 & 2.654 & 2.887 & 3.079 & 3.296 & 2.216 & 2.559 & 2.805 & 3.010 & 3.242 \\
+ & Inverse-normal & 2.397 & 2.726 & 2.953 & 3.139 & 3.332 & 2.301 & 2.631 & 2.871 & 3.067 & 3.289 \\
+\addlinespace
+RankCosine & Percentile & 2.309 & 2.658 & 2.905 & 3.098 & 3.299 & 2.218 & 2.567 & 2.821 & 3.024 & 3.247 \\
+ & Inverse-normal & 2.398 & 2.742 & 2.975 & 3.154 & 3.356 & 2.306 & 2.650 & 2.896 & 3.086 & 3.320 \\
+\addlinespace
+XGBoost (control) & Percentile & 2.418 & 2.758 & 2.996 & 3.171 & 3.400 & 2.322 & 2.663 & 2.903 & 3.088 & 3.336 \\
+ & Inverse-normal & 2.418 & 2.758 & 2.996 & 3.171 & 3.400 & 2.322 & 2.663 & 2.903 & 3.088 & 3.336 \\
+\bottomrule
+\end{tabular}}
+\vspace{0.3em}
+\parbox{\textwidth}{\footnotesize Turnover is a property of the fraction rather than of the model. Across the twelve specifications the standard deviation within an inverse-volatility column runs from 0.045 to 0.057, against a range of 1.16 across that half of the grid, so the width moves turnover roughly twenty times as far as the choice of objective and arm does. Two regularities survive that flatness. The gradient-boosted control records identical turnover in its two arms at every fraction under both schemes, which extends the invariance of \Cref{tab:app-tree} from the fitted trees to the traded book. And the inverse-normal arm turns over more than the percentile arm at every fraction, by between 0.057 and 0.094 averaged over the five objectives under inverse-volatility sizing, so the arm that nets more in \Cref{tab:net-contrast} does so while paying more to trade, not less.}
+\end{table}

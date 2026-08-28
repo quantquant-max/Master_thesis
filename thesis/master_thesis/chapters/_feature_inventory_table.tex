@@ -1,0 +1,193 @@
+\begin{small}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.64\textwidth}@{}}
+\caption[Admitted characteristic inventory]{Complete inventory of the \num{144} admitted characteristics, grouped by family. Windows are in trading days unless stated otherwise. Every characteristic is mapped to a within-date rank before the model sees it, under the encoding of \Cref{sec:meth-representation}; the two seasonality columns are the sole exception and are noted as such.}\label{tab:feature-inventory}\\
+\toprule
+\textbf{Characteristic} & \textbf{Definition} \\
+\midrule
+\endfirsthead
+\multicolumn{2}{@{}l}{\emph{\Cref{tab:feature-inventory} continued}}\\
+\toprule
+\textbf{Characteristic} & \textbf{Definition} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r@{}}{\emph{continued overleaf}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{Total momentum} (8 columns)}\\
+\addlinespace[2pt]
+\texttt{ret\_\allowbreak{}63} & Cumulative log return from 63 trading days before the rebalance to 21 days before it, $\log(P_{\tau-21}/P_{\tau-63})$: the strict 3-1 window of \citet{jegadeesh1993returns}, skipping the reversal month. \\
+\texttt{ret\_\allowbreak{}126} & Cumulative log return from 126 trading days before the rebalance to 21 days before it, $\log(P_{\tau-21}/P_{\tau-126})$: the strict 6-1 window of \citet{jegadeesh1993returns}, skipping the reversal month. \\
+\texttt{ret\_\allowbreak{}252} & Cumulative log return from 252 trading days before the rebalance to 21 days before it, $\log(P_{\tau-21}/P_{\tau-252})$: the strict 12-1 window of \citet{jegadeesh1993returns}, skipping the reversal month. \\
+\texttt{nret\_\allowbreak{}63} & \texttt{ret\_63} divided by $\hat\sigma\sqrt{42}$, where $\hat\sigma$ is the 63-day exponentially weighted daily return volatility and 42 is the formation length. \\
+\texttt{nret\_\allowbreak{}126} & \texttt{ret\_126} divided by $\hat\sigma\sqrt{105}$, where $\hat\sigma$ is the 63-day exponentially weighted daily return volatility and 105 is the formation length. \\
+\texttt{nret\_\allowbreak{}252} & \texttt{ret\_252} divided by $\hat\sigma\sqrt{231}$, where $\hat\sigma$ is the 63-day exponentially weighted daily return volatility and 231 is the formation length. \\
+\texttt{ret\_\allowbreak{}63\_\allowbreak{}252\_\allowbreak{}spread} & \texttt{ret\_63} minus \texttt{ret\_252}: the slope of the momentum term structure, positive when recent momentum exceeds the annual measure. In logs this telescopes to minus the return over months 3--12. \\
+\texttt{ret\_\allowbreak{}126\_\allowbreak{}252\_\allowbreak{}spread} & \texttt{ret\_126} minus \texttt{ret\_252}, the same slope measured at the six-month point; in logs, minus the intermediate-horizon return over months 6--12. \\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{Residual momentum} (6 columns)}\\
+\addlinespace[2pt]
+\texttt{resid\_\allowbreak{}ret\_\allowbreak{}63} & Compounded daily residuals from 63 trading days before the rebalance to 21 days before it (the same strict 3-1 window as \texttt{ret\_63}, so short-term reversal cannot contaminate the window), from a rolling 252-day regression of daily excess returns on the five Fama-French factors, the momentum factor, and the equal-weighted return of the firm's industry peers. \\
+\texttt{resid\_\allowbreak{}ret\_\allowbreak{}126} & Compounded daily residuals from 126 trading days before the rebalance to 21 days before it (the same strict 6-1 window as \texttt{ret\_126}, so short-term reversal cannot contaminate the window), from a rolling 252-day regression of daily excess returns on the five Fama-French factors, the momentum factor, and the equal-weighted return of the firm's industry peers. \\
+\texttt{resid\_\allowbreak{}ret\_\allowbreak{}252} & Compounded daily residuals from 252 trading days before the rebalance to 21 days before it (the same strict 12-1 window as \texttt{ret\_252}, so short-term reversal cannot contaminate the window), from a rolling 252-day regression of daily excess returns on the five Fama-French factors, the momentum factor, and the equal-weighted return of the firm's industry peers. \\
+\texttt{resid\_\allowbreak{}nret\_\allowbreak{}63} & \texttt{resid\_ret\_63} scaled by the trailing residual volatility times $\sqrt{42}$, the formation length. \\
+\texttt{resid\_\allowbreak{}nret\_\allowbreak{}126} & \texttt{resid\_ret\_126} scaled by the trailing residual volatility times $\sqrt{105}$, the formation length. \\
+\texttt{resid\_\allowbreak{}nret\_\allowbreak{}252} & \texttt{resid\_ret\_252} scaled by the trailing residual volatility times $\sqrt{231}$, the formation length. \\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{Trend (MACD and moving averages)} (25 columns)}\\
+\addlinespace[2pt]
+\texttt{macd\_\allowbreak{}S8L24\_\allowbreak{}lag0} & Moving-average convergence-divergence signal for the span pair $(8,24)$, normalised, observed at the rebalance date. \\
+\texttt{macd\_\allowbreak{}S8L24\_\allowbreak{}lag21} & Moving-average convergence-divergence signal for the span pair $(8,24)$, normalised and observed 21 trading days before the rebalance. \\
+\texttt{macd\_\allowbreak{}S8L24\_\allowbreak{}lag63} & Moving-average convergence-divergence signal for the span pair $(8,24)$, normalised and observed 63 trading days before the rebalance. \\
+\texttt{macd\_\allowbreak{}S8L24\_\allowbreak{}lag126} & Moving-average convergence-divergence signal for the span pair $(8,24)$, normalised and observed 126 trading days before the rebalance. \\
+\texttt{macd\_\allowbreak{}S8L24\_\allowbreak{}lag252} & Moving-average convergence-divergence signal for the span pair $(8,24)$, normalised and observed 252 trading days before the rebalance. \\
+\texttt{macd\_\allowbreak{}S16L48\_\allowbreak{}lag0} & Moving-average convergence-divergence signal for the span pair $(16,48)$, normalised, observed at the rebalance date. \\
+\texttt{macd\_\allowbreak{}S16L48\_\allowbreak{}lag21} & Moving-average convergence-divergence signal for the span pair $(16,48)$, normalised and observed 21 trading days before the rebalance. \\
+\texttt{macd\_\allowbreak{}S16L48\_\allowbreak{}lag63} & Moving-average convergence-divergence signal for the span pair $(16,48)$, normalised and observed 63 trading days before the rebalance. \\
+\texttt{macd\_\allowbreak{}S16L48\_\allowbreak{}lag126} & Moving-average convergence-divergence signal for the span pair $(16,48)$, normalised and observed 126 trading days before the rebalance. \\
+\texttt{macd\_\allowbreak{}S16L48\_\allowbreak{}lag252} & Moving-average convergence-divergence signal for the span pair $(16,48)$, normalised and observed 252 trading days before the rebalance. \\
+\texttt{macd\_\allowbreak{}S32L96\_\allowbreak{}lag0} & Moving-average convergence-divergence signal for the span pair $(32,96)$, normalised, observed at the rebalance date. \\
+\texttt{macd\_\allowbreak{}S32L96\_\allowbreak{}lag21} & Moving-average convergence-divergence signal for the span pair $(32,96)$, normalised and observed 21 trading days before the rebalance. \\
+\texttt{macd\_\allowbreak{}S32L96\_\allowbreak{}lag63} & Moving-average convergence-divergence signal for the span pair $(32,96)$, normalised and observed 63 trading days before the rebalance. \\
+\texttt{macd\_\allowbreak{}S32L96\_\allowbreak{}lag126} & Moving-average convergence-divergence signal for the span pair $(32,96)$, normalised and observed 126 trading days before the rebalance. \\
+\texttt{macd\_\allowbreak{}S32L96\_\allowbreak{}lag252} & Moving-average convergence-divergence signal for the span pair $(32,96)$, normalised and observed 252 trading days before the rebalance. \\
+\texttt{macd\_\allowbreak{}composite} & Mean across the three span pairs of the response-shaped MACD signal $\phi(y)=y\,e^{-y^2/4}/0.89$, which damps extreme readings before aggregation \citep{baz2015dissecting}. \\
+\texttt{macd\_\allowbreak{}S8L24\_\allowbreak{}accel\_\allowbreak{}0\_\allowbreak{}21} & \texttt{macd\_S8L24\_lag0} minus \texttt{macd\_S8L24\_lag21}: one-month acceleration of the fast trend signal. \\
+\texttt{macd\_\allowbreak{}S8L24\_\allowbreak{}accel\_\allowbreak{}21\_\allowbreak{}63} & \texttt{macd\_S8L24\_lag21} minus \texttt{macd\_S8L24\_lag63}: the same acceleration measured one month earlier, giving trend curvature. \\
+\texttt{macd\_\allowbreak{}S16L48\_\allowbreak{}accel\_\allowbreak{}0\_\allowbreak{}21} & One-month acceleration of the medium-speed trend signal. \\
+\texttt{macd\_\allowbreak{}S32L96\_\allowbreak{}accel\_\allowbreak{}0\_\allowbreak{}21} & One-month acceleration of the slow trend signal. \\
+\texttt{dist\_\allowbreak{}to\_\allowbreak{}ma\_\allowbreak{}200} & $P_\tau$ divided by its 200-day moving average, minus one. \\
+\texttt{ma\_\allowbreak{}50\_\allowbreak{}to\_\allowbreak{}200} & The 50-day moving average divided by the 200-day moving average, minus one: a trend-regime anchor. \\
+\texttt{ker\_\allowbreak{}63} & Kaufman efficiency ratio over 63 trading days: the absolute net price change $|P_\tau-P_{\tau-63}|$ divided by the summed absolute daily changes over the same window. Bounded in $[0,1]$, it is near one when a move is achieved in a straight line and near zero when the same net move is achieved through a noisy path, so it separates trend quality from trend size. \\
+\texttt{ker\_\allowbreak{}126} & Kaufman efficiency ratio over 126 trading days: the absolute net price change $|P_\tau-P_{\tau-126}|$ divided by the summed absolute daily changes over the same window. Bounded in $[0,1]$, it is near one when a move is achieved in a straight line and near zero when the same net move is achieved through a noisy path, so it separates trend quality from trend size. \\
+\texttt{ker\_\allowbreak{}252} & Kaufman efficiency ratio over 252 trading days: the absolute net price change $|P_\tau-P_{\tau-252}|$ divided by the summed absolute daily changes over the same window. Bounded in $[0,1]$, it is near one when a move is achieved in a straight line and near zero when the same net move is achieved through a noisy path, so it separates trend quality from trend size. \\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{Mean reversion: residual shocks} (6 columns)}\\
+\addlinespace[2pt]
+\texttt{resid\_\allowbreak{}cum\_\allowbreak{}5} & Sum of the last 5 daily residuals, using betas from the trailing 252-day window described above. \\
+\texttt{resid\_\allowbreak{}cum\_\allowbreak{}10} & Sum of the last 10 daily residuals, using betas from the trailing 252-day window described above. \\
+\texttt{resid\_\allowbreak{}cum\_\allowbreak{}21} & Sum of the last 21 daily residuals, using betas from the trailing 252-day window described above. \\
+\texttt{resid\_\allowbreak{}z\_\allowbreak{}5\_\allowbreak{}252} & \texttt{resid\_cum\_5} standardised by the trailing 252-day residual volatility scaled to a 5-day horizon. \\
+\texttt{resid\_\allowbreak{}z\_\allowbreak{}10\_\allowbreak{}252} & \texttt{resid\_cum\_10} standardised by the trailing 252-day residual volatility scaled to a 10-day horizon. \\
+\texttt{resid\_\allowbreak{}z\_\allowbreak{}21\_\allowbreak{}252} & \texttt{resid\_cum\_21} standardised by the trailing 252-day residual volatility scaled to a 21-day horizon. \\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{Mean reversion: path shape} (15 columns)}\\
+\addlinespace[2pt]
+\texttt{resid\_\allowbreak{}worst\_\allowbreak{}1d\_\allowbreak{}21} & Minimum single-day residual over the trailing 21 days. \\
+\texttt{resid\_\allowbreak{}best\_\allowbreak{}1d\_\allowbreak{}21} & Maximum single-day residual over the trailing 21 days. \\
+\texttt{resid\_\allowbreak{}downside\_\allowbreak{}vol\_\allowbreak{}21} & Root mean square of the negative parts of the 21 daily residuals, $\sqrt{\overline{\min(e_t,0)^2}}$: downside dispersion of the idiosyncratic shock, which separates a name that fell steadily from one that fell in a single jump. \\
+\texttt{resid\_\allowbreak{}autocorr1\_\allowbreak{}21} & First-order autocorrelation of the 21 daily residuals. Negative values indicate day-to-day reversal in the idiosyncratic component, positive values indicate continuation. \\
+\texttt{resid\_\allowbreak{}sign\_\allowbreak{}flip\_\allowbreak{}rate\_\allowbreak{}21} & Fraction of consecutive residual pairs within the 21-day window whose signs differ, a non-parametric counterpart to the autocorrelation. \\
+\texttt{overnight\_\allowbreak{}ret\_\allowbreak{}5} & Compounded overnight return $\prod(1+O_t/C_{t-1}-1)-1$ over five days. Days whose open is imputed from the close are excluded rather than booked as overnight moves. \\
+\texttt{overnight\_\allowbreak{}ret\_\allowbreak{}21} & The same compounded overnight return over 21 days. \\
+\texttt{intraday\_\allowbreak{}ret\_\allowbreak{}5} & Compounded intraday return $\prod(C_t/O_t)-1$ over five days. Together with the overnight leg this decomposes the total return into the two segments, which reverse at different speeds. \\
+\texttt{intraday\_\allowbreak{}ret\_\allowbreak{}21} & The same compounded intraday return over 21 days. \\
+\texttt{close\_\allowbreak{}location\_\allowbreak{}21} & Position of the closing price within the trailing 21-day intraday range, $(P_\tau-\min_{21}L_t)/(\max_{21}H_t-\min_{21}L_t)$ with $L_t$/$H_t$ the adjusted daily low and high, equal to zero at the low and one at the high. \\
+\texttt{drawdown\_\allowbreak{}from\_\allowbreak{}21d\_\allowbreak{}high} & $P_\tau$ divided by the 21-day maximum price, minus one. \\
+\texttt{bounce\_\allowbreak{}from\_\allowbreak{}21d\_\allowbreak{}low} & $P_\tau$ divided by the 21-day minimum price, minus one. \\
+\texttt{days\_\allowbreak{}since\_\allowbreak{}21d\_\allowbreak{}low} & Number of trading days since the 21-day minimum price was set. Resolves into roughly twenty levels; retained and discussed in \Cref{sec:data-features}. \\
+\texttt{resid\_\allowbreak{}cum\_\allowbreak{}21\_\allowbreak{}chg\_\allowbreak{}1m} & Change in \texttt{resid\_cum\_21} from the previous rebalance: whether the residual shock is building or decaying. \\
+\texttt{bounce\_\allowbreak{}from\_\allowbreak{}21d\_\allowbreak{}low\_\allowbreak{}chg\_\allowbreak{}1m} & Change in \texttt{bounce\_from\_21d\_low} from the previous rebalance, capturing the transition of the name's position relative to its recent low. \\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{Risk and style} (14 columns)}\\
+\addlinespace[2pt]
+\texttt{beta\_\allowbreak{}mkt\_\allowbreak{}63} & Rolling 63-day beta of daily excess returns on the value-weighted Ken French market factor, computed as $\mathrm{cov}/\mathrm{var}$. \\
+\texttt{beta\_\allowbreak{}mkt\_\allowbreak{}252} & Rolling 252-day beta of daily excess returns on the value-weighted Ken French market factor, computed as $\mathrm{cov}/\mathrm{var}$. \\
+\texttt{downside\_\allowbreak{}beta\_\allowbreak{}63} & The same beta re-estimated over the subset of the trailing 63 days on which the market factor is below its own window mean \citep{ang2006downside}. \\
+\texttt{downside\_\allowbreak{}beta\_\allowbreak{}252} & The same beta re-estimated over the subset of the trailing 252 days on which the market factor is below its own window mean \citep{ang2006downside}. \\
+\texttt{idio\_\allowbreak{}vol\_\allowbreak{}63} & Annualised standard deviation over the trailing 63 days of the residuals from the factor model used throughout (five Fama-French factors, momentum, and the industry peer return), so idiosyncratic volatility and the residual momentum/reversal features share one definition of idiosyncratic. \\
+\texttt{idio\_\allowbreak{}vol\_\allowbreak{}252} & Annualised standard deviation over the trailing 252 days of the residuals from the factor model used throughout (five Fama-French factors, momentum, and the industry peer return), so idiosyncratic volatility and the residual momentum/reversal features share one definition of idiosyncratic. \\
+\texttt{ret\_\allowbreak{}skew\_\allowbreak{}63} & Skewness of daily returns over the trailing 63 days. \\
+\texttt{ret\_\allowbreak{}skew\_\allowbreak{}252} & Skewness of daily returns over the trailing 252 days. \\
+\texttt{crash\_\allowbreak{}min\_\allowbreak{}63} & Minimum single-day return over the trailing 63 days. \\
+\texttt{crash\_\allowbreak{}min\_\allowbreak{}252} & Minimum single-day return over the trailing 252 days. \\
+\texttt{drawdown\_\allowbreak{}from\_\allowbreak{}63d\_\allowbreak{}high} & $P_\tau$ divided by the 63-day maximum price, minus one. \\
+\texttt{drawdown\_\allowbreak{}from\_\allowbreak{}252d\_\allowbreak{}high} & $P_\tau$ divided by the 252-day maximum price, minus one. \\
+\texttt{max\_\allowbreak{}21} & Maximum single-day return over the trailing 21 days: the lottery or MAX characteristic of \citet{bali2011maxing}, included so that the surface carries the demand-for-skewness channel alongside the volatility measures. \\
+\texttt{sigma\_\allowbreak{}an\_\allowbreak{}63} & Annualised volatility from the 63-day exponentially weighted daily return variance, $\hat\sigma\sqrt{252}$. This is the same estimate used for inverse-volatility sizing in \Cref{ch:construction}. \\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{Liquidity and size} (12 columns)}\\
+\addlinespace[2pt]
+\texttt{log\_\allowbreak{}mcap} & $\log(1+\text{market capitalisation})$ at the rebalance date. \\
+\texttt{log\_\allowbreak{}adv20} & $\log(1+\text{20-day average dollar volume})$. \\
+\texttt{adv\_\allowbreak{}shock\_\allowbreak{}5\_\allowbreak{}63} & Five-day average dollar volume divided by its 63-day average: a short-horizon volume surprise, distinct from the turnover shock below in that it is not normalised by shares outstanding. \\
+\texttt{amihud\_\allowbreak{}63} & 63-day mean of the daily Amihud ratio $|r_t|/\text{dollar volume}_t$ \citep{amihud2002illiquidity}: the quarterly counterpart of \texttt{amihud\_21}. \\
+\texttt{amihud\_\allowbreak{}21} & 21-day mean of the daily Amihud ratio. \\
+\texttt{amihud\_\allowbreak{}z\_\allowbreak{}21\_\allowbreak{}252} & Time-series $z$-score of $\log(\texttt{amihud\_21})$ over a trailing 252-day window: illiquidity relative to the name's own recent norm rather than the cross-section. \\
+\texttt{turnover\_\allowbreak{}21} & 21-day mean of daily share turnover (shares traded divided by shares outstanding). \\
+\texttt{turnover\_\allowbreak{}63} & 63-day mean of daily share turnover: the quarterly counterpart of \texttt{turnover\_21}. \\
+\texttt{turnover\_\allowbreak{}shock\_\allowbreak{}5\_\allowbreak{}63} & Five-day mean turnover divided by its 63-day mean. \\
+\texttt{listing\_\allowbreak{}age\_\allowbreak{}years} & Years between the start of the security's CRSP record (\texttt{SecurityBegDt}) and the rebalance date, floored at zero. This is an age within CRSP coverage rather than an age since flotation, and is left-censored for securities already listed when coverage begins. \\
+\texttt{net\_\allowbreak{}share\_\allowbreak{}issuance\_\allowbreak{}63} & Split-adjusted shares outstanding divided by their value 63 trading days earlier, minus one. \\
+\texttt{net\_\allowbreak{}share\_\allowbreak{}issuance\_\allowbreak{}252} & The same issuance measure over 252 trading days. \\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{Seasonality} (2 columns)}\\
+\addlinespace[2pt]
+\texttt{month\_\allowbreak{}sin} & $\sin(2\pi m/12)$ for calendar month $m$ of the rebalance date. \\
+\texttt{month\_\allowbreak{}cos} & $\cos(2\pi m/12)$. The pair encodes the month on a circle so that December and January are adjacent. These two columns are the sole exception to the rank mapping of \Cref{sec:meth-representation}: they are already bounded and equally spaced by construction, and they enter the model on their native $[-1,1]$ scale in every arm, so the representation treatment does not apply to them. \\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{Fundamentals} (44 columns)}\\
+\addlinespace[2pt]
+\texttt{fund\_\allowbreak{}bm} & Book-to-market equity, as of the most recent point-in-time observation admissible under the availability rules of \Cref{sec:data-features}. \\
+\texttt{fund\_\allowbreak{}ep\_\allowbreak{}exi} & Earnings-to-price excluding extraordinary items, as of the most recent point-in-time observation admissible under the availability rules of \Cref{sec:data-features}. \\
+\texttt{fund\_\allowbreak{}ep\_\allowbreak{}inc} & Earnings-to-price including extraordinary items, as of the most recent point-in-time observation admissible under the availability rules of \Cref{sec:data-features}. \\
+\texttt{fund\_\allowbreak{}cf\_\allowbreak{}to\_\allowbreak{}price} & Cash flow to price, as of the most recent point-in-time observation admissible under the availability rules of \Cref{sec:data-features}. \\
+\texttt{fund\_\allowbreak{}ebitda\_\allowbreak{}to\_\allowbreak{}ev} & EBITDA to enterprise value, as of the most recent point-in-time observation admissible under the availability rules of \Cref{sec:data-features}. \\
+\texttt{fund\_\allowbreak{}roa} & Return on assets, as of the most recent point-in-time observation admissible under the availability rules of \Cref{sec:data-features}. \\
+\texttt{fund\_\allowbreak{}roe} & Return on equity, as of the most recent point-in-time observation admissible under the availability rules of \Cref{sec:data-features}. \\
+\texttt{fund\_\allowbreak{}gp\_\allowbreak{}to\_\allowbreak{}assets} & Gross profitability: gross profit over total assets, as of the most recent point-in-time observation admissible under the availability rules of \Cref{sec:data-features}. \\
+\texttt{fund\_\allowbreak{}asset\_\allowbreak{}turnover} & Asset turnover, as of the most recent point-in-time observation admissible under the availability rules of \Cref{sec:data-features}. \\
+\texttt{fund\_\allowbreak{}capex\_\allowbreak{}to\_\allowbreak{}assets} & Capital expenditure to total assets, as of the most recent point-in-time observation admissible under the availability rules of \Cref{sec:data-features}. \\
+\texttt{fund\_\allowbreak{}asset\_\allowbreak{}growth\_\allowbreak{}yoy} & Year-on-year growth in total assets, as of the most recent point-in-time observation admissible under the availability rules of \Cref{sec:data-features}. \\
+\texttt{fund\_\allowbreak{}debt\_\allowbreak{}to\_\allowbreak{}equity} & Debt to equity (ratio file), as of the most recent point-in-time observation admissible under the availability rules of \Cref{sec:data-features}. \\
+\texttt{fund\_\allowbreak{}stmt\_\allowbreak{}accruals} & Accruals computed from statement-level data, as of the most recent point-in-time observation admissible under the availability rules of \Cref{sec:data-features}. \\
+\texttt{fund\_\allowbreak{}stmt\_\allowbreak{}debt\_\allowbreak{}to\_\allowbreak{}equity} & Debt to equity computed from statement-level data, as of the most recent point-in-time observation admissible under the availability rules of \Cref{sec:data-features}. \\
+\texttt{fund\_\allowbreak{}bm\_\allowbreak{}ind\_\allowbreak{}centered} & Within-date rank of \texttt{fund\_bm} centred within the firm's industry, formed only where at least twenty contemporaneous peers are available. \\
+\texttt{fund\_\allowbreak{}ep\_\allowbreak{}exi\_\allowbreak{}ind\_\allowbreak{}centered} & Within-date rank of \texttt{fund\_ep\_exi} centred within the firm's industry, formed only where at least twenty contemporaneous peers are available. \\
+\texttt{fund\_\allowbreak{}ep\_\allowbreak{}inc\_\allowbreak{}ind\_\allowbreak{}centered} & Within-date rank of \texttt{fund\_ep\_inc} centred within the firm's industry, formed only where at least twenty contemporaneous peers are available. \\
+\texttt{fund\_\allowbreak{}cf\_\allowbreak{}to\_\allowbreak{}price\_\allowbreak{}ind\_\allowbreak{}centered} & Within-date rank of \texttt{fund\_cf\_to\_price} centred within the firm's industry, formed only where at least twenty contemporaneous peers are available. \\
+\texttt{fund\_\allowbreak{}ebitda\_\allowbreak{}to\_\allowbreak{}ev\_\allowbreak{}ind\_\allowbreak{}centered} & Within-date rank of \texttt{fund\_ebitda\_to\_ev} centred within the firm's industry, formed only where at least twenty contemporaneous peers are available. \\
+\texttt{fund\_\allowbreak{}roa\_\allowbreak{}ind\_\allowbreak{}centered} & Within-date rank of \texttt{fund\_roa} centred within the firm's industry, formed only where at least twenty contemporaneous peers are available. \\
+\texttt{fund\_\allowbreak{}roe\_\allowbreak{}ind\_\allowbreak{}centered} & Within-date rank of \texttt{fund\_roe} centred within the firm's industry, formed only where at least twenty contemporaneous peers are available. \\
+\texttt{fund\_\allowbreak{}gp\_\allowbreak{}to\_\allowbreak{}assets\_\allowbreak{}ind\_\allowbreak{}centered} & Within-date rank of \texttt{fund\_gp\_to\_assets} centred within the firm's industry, formed only where at least twenty contemporaneous peers are available. \\
+\texttt{fund\_\allowbreak{}asset\_\allowbreak{}turnover\_\allowbreak{}ind\_\allowbreak{}centered} & Within-date rank of \texttt{fund\_asset\_turnover} centred within the firm's industry, formed only where at least twenty contemporaneous peers are available. \\
+\texttt{fund\_\allowbreak{}capex\_\allowbreak{}to\_\allowbreak{}assets\_\allowbreak{}ind\_\allowbreak{}centered} & Within-date rank of \texttt{fund\_capex\_to\_assets} centred within the firm's industry, formed only where at least twenty contemporaneous peers are available. \\
+\texttt{fund\_\allowbreak{}asset\_\allowbreak{}growth\_\allowbreak{}yoy\_\allowbreak{}ind\_\allowbreak{}centered} & Within-date rank of \texttt{fund\_asset\_growth\_yoy} centred within the firm's industry, formed only where at least twenty contemporaneous peers are available. \\
+\texttt{fund\_\allowbreak{}debt\_\allowbreak{}to\_\allowbreak{}equity\_\allowbreak{}ind\_\allowbreak{}centered} & Within-date rank of \texttt{fund\_debt\_to\_equity} centred within the firm's industry, formed only where at least twenty contemporaneous peers are available. \\
+\texttt{fund\_\allowbreak{}stmt\_\allowbreak{}accruals\_\allowbreak{}ind\_\allowbreak{}centered} & Within-date rank of \texttt{fund\_stmt\_accruals} centred within the firm's industry, formed only where at least twenty contemporaneous peers are available. \\
+\texttt{fund\_\allowbreak{}stmt\_\allowbreak{}debt\_\allowbreak{}to\_\allowbreak{}equity\_\allowbreak{}ind\_\allowbreak{}centered} & Within-date rank of \texttt{fund\_stmt\_debt\_to\_equity} centred within the firm's industry, formed only where at least twenty contemporaneous peers are available. \\
+\texttt{fund\_\allowbreak{}roe\_\allowbreak{}chg\_\allowbreak{}12m} & Change in the corresponding level characteristic over the trailing 12 monthly rebalances. \\
+\texttt{fund\_\allowbreak{}roa\_\allowbreak{}chg\_\allowbreak{}12m} & Change in the corresponding level characteristic over the trailing 12 monthly rebalances. \\
+\texttt{fund\_\allowbreak{}gp\_\allowbreak{}to\_\allowbreak{}assets\_\allowbreak{}chg\_\allowbreak{}12m} & Change in the corresponding level characteristic over the trailing 12 monthly rebalances. \\
+\texttt{fund\_\allowbreak{}asset\_\allowbreak{}turnover\_\allowbreak{}chg\_\allowbreak{}12m} & Change in the corresponding level characteristic over the trailing 12 monthly rebalances. \\
+\texttt{fund\_\allowbreak{}debt\_\allowbreak{}to\_\allowbreak{}equity\_\allowbreak{}chg\_\allowbreak{}12m} & Change in the corresponding level characteristic over the trailing 12 monthly rebalances. \\
+\texttt{fund\_\allowbreak{}stmt\_\allowbreak{}accruals\_\allowbreak{}chg\_\allowbreak{}12m} & Change in the corresponding level characteristic over the trailing 12 monthly rebalances. \\
+\texttt{fund\_\allowbreak{}bm\_\allowbreak{}chg\_\allowbreak{}6m} & Change in the corresponding level characteristic over the trailing 6 monthly rebalances. \\
+\texttt{fund\_\allowbreak{}ep\_\allowbreak{}exi\_\allowbreak{}chg\_\allowbreak{}6m} & Change in the corresponding level characteristic over the trailing 6 monthly rebalances. \\
+\texttt{fund\_\allowbreak{}cf\_\allowbreak{}to\_\allowbreak{}price\_\allowbreak{}chg\_\allowbreak{}6m} & Change in the corresponding level characteristic over the trailing 6 monthly rebalances. \\
+\texttt{fund\_\allowbreak{}ep\_\allowbreak{}inc\_\allowbreak{}chg\_\allowbreak{}6m} & Change in the corresponding level characteristic over the trailing 6 monthly rebalances. \\
+\texttt{fund\_\allowbreak{}ebitda\_\allowbreak{}to\_\allowbreak{}ev\_\allowbreak{}chg\_\allowbreak{}6m} & Change in the corresponding level characteristic over the trailing 6 monthly rebalances. \\
+\texttt{fund\_\allowbreak{}ep\_\allowbreak{}exi\_\allowbreak{}chg\_\allowbreak{}12m} & Change in the corresponding level characteristic over the trailing 12 monthly rebalances. \\
+\texttt{fund\_\allowbreak{}cf\_\allowbreak{}to\_\allowbreak{}price\_\allowbreak{}chg\_\allowbreak{}12m} & Change in the corresponding level characteristic over the trailing 12 monthly rebalances. \\
+\texttt{fund\_\allowbreak{}asset\_\allowbreak{}growth\_\allowbreak{}yoy\_\allowbreak{}chg\_\allowbreak{}12m} & Change in the corresponding level characteristic over the trailing 12 monthly rebalances. \\
+\texttt{fund\_\allowbreak{}capex\_\allowbreak{}to\_\allowbreak{}assets\_\allowbreak{}chg\_\allowbreak{}12m} & Change in the corresponding level characteristic over the trailing 12 monthly rebalances. \\
+\texttt{fund\_\allowbreak{}stmt\_\allowbreak{}debt\_\allowbreak{}to\_\allowbreak{}equity\_\allowbreak{}chg\_\allowbreak{}12m} & Change in the corresponding level characteristic over the trailing 12 monthly rebalances. \\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{Analyst surprise} (12 columns)}\\
+\addlinespace[2pt]
+\texttt{analyst\_\allowbreak{}sue\_\allowbreak{}score} & Standardised unexpected earnings at the most recent admissible announcement. \\
+\texttt{analyst\_\allowbreak{}sue\_\allowbreak{}abs\_\allowbreak{}score} & Absolute value of the surprise score, a magnitude measure that does not distinguish direction. \\
+\texttt{analyst\_\allowbreak{}sue\_\allowbreak{}surprise\_\allowbreak{}to\_\allowbreak{}estimate} & Earnings surprise scaled by the consensus estimate. \\
+\texttt{analyst\_\allowbreak{}sue\_\allowbreak{}score\_\allowbreak{}avg\_\allowbreak{}4y} & Mean surprise score over the four most recent consecutive annual announcements (the delivered file contains annual periods only, hence the \texttt{\_4y} suffix). \\
+\texttt{analyst\_\allowbreak{}sue\_\allowbreak{}score\_\allowbreak{}std\_\allowbreak{}4y} & Standard deviation of the surprise score over the same four announcements: the consistency of the surprise series. \\
+\texttt{analyst\_\allowbreak{}sue\_\allowbreak{}score\_\allowbreak{}chg\_\allowbreak{}4y} & Change in the surprise score across four annual announcements. \\
+\texttt{analyst\_\allowbreak{}sue\_\allowbreak{}score\_\allowbreak{}ind\_\allowbreak{}centered} & Industry-centred counterpart of \texttt{analyst\_sue\_score}. \\
+\texttt{analyst\_\allowbreak{}sue\_\allowbreak{}abs\_\allowbreak{}score\_\allowbreak{}ind\_\allowbreak{}centered} & Industry-centred counterpart of \texttt{analyst\_sue\_abs\_score}. \\
+\texttt{analyst\_\allowbreak{}sue\_\allowbreak{}surprise\_\allowbreak{}to\_\allowbreak{}estimate\_\allowbreak{}ind\_\allowbreak{}centered} & Industry-centred counterpart of \texttt{analyst\_sue\_surprise\_to\_estimate}. \\
+\texttt{analyst\_\allowbreak{}sue\_\allowbreak{}score\_\allowbreak{}avg\_\allowbreak{}4y\_\allowbreak{}ind\_\allowbreak{}centered} & Industry-centred counterpart of \texttt{analyst\_sue\_score\_avg\_4y}. \\
+\texttt{analyst\_\allowbreak{}sue\_\allowbreak{}score\_\allowbreak{}std\_\allowbreak{}4y\_\allowbreak{}ind\_\allowbreak{}centered} & Industry-centred counterpart of \texttt{analyst\_sue\_score\_std\_4y}. \\
+\texttt{analyst\_\allowbreak{}sue\_\allowbreak{}score\_\allowbreak{}chg\_\allowbreak{}4y\_\allowbreak{}ind\_\allowbreak{}centered} & Industry-centred counterpart of \texttt{analyst\_sue\_score\_chg\_4y}. \\
+\end{longtable}
+\end{small}

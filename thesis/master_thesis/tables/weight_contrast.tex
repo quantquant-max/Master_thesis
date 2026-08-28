@@ -1,0 +1,17 @@
+\begin{table}[!htbp]
+\centering
+\caption[Representation contrast by weighting scheme and width]{Paired Sharpe difference between the arms under each weighting scheme at each traded fraction, gross, averaged across the five neural objectives. Formed per objective and then averaged. Point estimate and interval both come from the pooled estimator of \Cref{sec:data-inference} -- one circular-block bootstrap across the five objectives, studentised pooled pivot -- so the inverse-volatility row at $10\%$ reproduces the primary endpoint of \Cref{tab:rep-delta} by construction rather than by a second method agreeing with the first. A contrast surviving equal weighting is evidence about selection; one confined to inverse-volatility sizing is evidence about the sizing rule.}
+\label{tab:weight-contrast}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{$\alpha$} & \textbf{$\Delta$SR, equal} & \textbf{95\% CI} & \textbf{$\Delta$SR, inv.\ vol.} & \textbf{95\% CI} \\
+\midrule
+20\% & $+0.282$ & $[+0.146,\,+0.419]$ & $+0.319$ & $[+0.170,\,+0.468]$ \\
+10\% & $+0.316$ & $[+0.156,\,+0.476]$ & $+0.370$ & $[+0.216,\,+0.523]$ \\
+5\% & $+0.251$ & $[+0.054,\,+0.448]$ & $+0.272$ & $[+0.075,\,+0.470]$ \\
+2.5\% & $+0.153$ & $[-0.080,\,+0.385]$ & $+0.187$ & $[-0.033,\,+0.407]$ \\
+1\% & $+0.008$ & $[-0.238,\,+0.255]$ & $+0.040$ & $[-0.214,\,+0.294]$ \\
+\bottomrule
+\end{tabular}
+\end{table}

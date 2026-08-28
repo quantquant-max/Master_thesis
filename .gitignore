@@ -1,0 +1,75 @@
+# Generated experiment outputs. The frozen reporting tier under
+# outputs/reports/ IS shipped -- it holds the run artifacts every manuscript
+# number comes from (README "Reproducibility boundaries"; the freeze in
+# artifacts/SHA256SUMS.txt checksums it). Caches stay out because they are
+# derived from the licensed archives. Inside the shipped tier the exclusions
+# below must stay in lockstep with scripts/_write_artifact_checksums.py:
+# fold checkpoints and per-seed score bulk (regenerated only by retraining),
+# every log except the cited sweep's training console, and transient
+# lock/progress state.
+outputs/*
+!outputs/reports/
+outputs/reports/runs/*/_checkpoint/
+outputs/reports/runs/*/per_seed_scores.parquet
+outputs/reports/runs/*/run.log
+outputs/reports/*.log
+!outputs/reports/sweep_console.log
+outputs/reports/.sweep.lock
+outputs/reports/.sweep.lock.info
+outputs/reports/.thesis_run.pid
+outputs/reports/_launch_thesis.cmd
+outputs/reports/_monitor_thesis.ps1
+outputs/reports/latest_run.json
+outputs/reports/sweep_progress.json
+
+# Derived identifier crosswalk (carries licensed CUSIPs; rebuilt from the
+# private archives by scripts/build_ibes_bridge.py, which asserts exact
+# reproduction). The .meta.json provenance record IS tracked.
+data/ibes_ticker_bridge.parquet
+
+# Internal editorial working documents (review notes, rewrite logs) -- not
+# part of the reproducible pipeline and not shipped. The manuscript lives
+# one level down in thesis/master_thesis/, which these patterns do not touch.
+thesis/*.md
+thesis/*.json
+
+# Python
+__pycache__/
+*.pyc
+.mypy_cache/
+.pytest_cache/
+
+# LaTeX build intermediates (main.pdf is tracked). Every jobname's log is
+# ignored, not just main's -- alternate-jobname builds (main_preview, vb,
+# verifybuild, ...) previously slipped their logs and PDFs into the index.
+thesis/**/*.aux
+thesis/**/*.bbl
+thesis/**/*.blg
+thesis/**/*.fls
+thesis/**/*.fdb_latexmk
+thesis/**/*.out
+thesis/**/*.toc
+thesis/**/*.lof
+thesis/**/*.lot
+thesis/**/*.synctex.gz
+thesis/**/*.log
+thesis/**/*_preview.*
+thesis/**/vb.*
+*.bak
+
+# OS noise
+Thumbs.db
+.DS_Store
+.vscode/
+
+# Editorial and audit working material. Review notes, condensation logs,
+# code-audit reports and the HTML summaries are records of how the thesis was
+# written, not part of the reproducible pipeline, and none of them ship. The
+# manuscript sources next to them -- main.tex, chapters/, tables/, figures/,
+# references.bib, main.pdf -- are tracked and unaffected.
+thesis trash/
+audit/
+thesis/master_thesis/*.md
+thesis/master_thesis/*.html
+thesis/master_thesis/condensation/
+thesis/master_thesis/maincheck.tex

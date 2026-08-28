@@ -1,0 +1,17 @@
+\begin{table}[!htbp]
+\centering
+\caption[Point-in-time availability by source]{\textbf{When each upstream record becomes usable.} A characteristic may enter the feature vector for a rebalance only if its availability date falls on or before that date. Announcement dates are trusted only when they fall on or after the fiscal period end, so an erroneous \texttt{rdq} cannot make a statement usable early; otherwise the conservative fallback applies, which is never earlier. The date is then moved forward to the first trading day strictly after it. A record older than the staleness cap is dropped rather than carried forward. All joins are backward \texttt{merge\_asof} requiring a non-negative age, so a record dated after the rebalance is discarded by construction.}
+\label{tab:app-pit}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.185\textwidth}>{\raggedright\arraybackslash}p{0.135\textwidth}>{\raggedright\arraybackslash}p{0.255\textwidth}>{\raggedright\arraybackslash}p{0.075\textwidth}>{\raggedright\arraybackslash}p{0.105\textwidth}@{}}
+\toprule
+\textbf{Source} & \textbf{Date used} & \textbf{Fallback when absent} & \textbf{Lag} & \textbf{Staleness cap} \\
+\midrule
+CRSP daily prices and volume & Trade date & None: the record is the observation & None & None \\
+Compustat quarterly statements & \texttt{rdq}, else \texttt{pdateq}, else \texttt{fdateq} & \texttt{datadate} $+$ 90 days (Q1--Q3), $+$ 120 days (Q4) & 1 day & 548 days \\
+Monthly financial ratios & \texttt{public\_date} & Not applicable & 1 day & 120 days \\
+IBES earnings surprise & \texttt{anndats} & Not applicable & 1 day & 548 days \\
+\bottomrule
+\end{tabular}
+\end{table}

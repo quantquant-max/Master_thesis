@@ -1,0 +1,368 @@
+% =============================================================================
+\chapter{Trading Frictions and Implementability}
+\label{ch:frictions}
+% =============================================================================
+
+This chapter prices the books of \Cref{ch:construction}, and closes by
+separating four distinct claims that the phrase ``the strategy
+works'' routinely conflates.
+
+\section{Replay design}
+\label{sec:fric-replay}
+
+Costs are not applied during estimation. Every model in
+\Cref{ch:representation} and \Cref{ch:construction} is trained and scored under the
+gross convention, the resulting per-date score vectors are frozen, and the execution
+layer is applied afterwards by replaying those vectors through the entry convention and
+the cost stack of \Cref{sec:meth-costs}.
+
+Freezing the scores is admissible because nothing in the cost stack enters
+the training objective or the model-selection criterion: the losses of
+\Cref{sec:meth-losses} are functions of scores and labels alone, the only quantities
+selected anywhere in the design are selected on validation rank information
+coefficient alone, and no gradient reaches a cost term. It therefore changes only when the
+arithmetic is performed, not
+what is computed, and it means a single trained model can be priced under many cost
+parameterisations without retraining, which is what makes the capacity analysis of
+\Cref{sec:fric-capacity} feasible at all.
+
+Because costs never influence estimation, no model
+here is cost-aware: none has been trained to prefer a cheaper ordering, and none
+penalises turnover in its objective. The net figures in this chapter are therefore the
+net performance of a gross-trained model, not the net performance attainable by a model
+that had been optimised for net performance. \citet{demiguel2020transaction} show the
+two differ, and the gap is a matter of design and not of estimation error. Where this
+chapter reports that costs erode a difference, the correct reading is that the
+difference does not survive execution \emph{under a gross-trained model}.
+
+\section{Cost assumptions}
+\label{sec:fric-assumptions}
+
+The parameters are those of \Cref{sec:meth-costs}, fixed before estimation and not
+calibrated to results, the impact prefactor being the one the live execution record of
+\citet{frazzini2018trading} supports. The net figures are therefore read as a point
+estimate under a stated parameterisation, not as a bound in either direction. A reader who
+holds a different view of any single parameter can substitute it directly, because the
+bridge of \Cref{sec:fric-bridge} reports each component separately.
+
+One of the four components is measured and one rests on an assumption the panel cannot
+verify. The spread is measured: the panel carries a closing bid and ask on almost every
+name-date, so each name is charged half its own quoted spread on the rebalance date
+rather than a common rate. That matters because the quoted spread varies widely across the
+cross-section and declines over the sample, so a flat charge would systematically overstate cost for the most
+liquid names and understate it for the least liquid, and would misstate the level in
+the early years. The configured basis-point rate is added on top as a commission. A name
+without a quote at the rebalance is charged its own last observed half-spread, and only a
+name never yet quoted falls back to the commission alone. The three tiers carry
+\SpreadQuoted{}, \SpreadCarried{} and \SpreadFloor{} of traded notional, the last
+confined to the opening months of the sample, before the carried history has filled. Even so, a quoted
+spread is not the effective spread actually paid, since an order need not execute at
+or inside the quote, so the charge is a lower bound on the true cost of crossing.
+
+Borrow is the component that remains an assumption. It is keyed on a liquidity proxy
+rather than on measured lending-market utilisation, so it captures the direction of
+borrow scarcity but not its episodic spikes, and it will understate cost precisely in
+the periods when a crowded short book is most expensive to hold. That is not defensible
+as a measurement; it is defensible only as a transparent convention, stated rather than
+asserted. Its sensitivity is not traced here: no borrow curve other than the base case
+of \Cref{tab:costs} is estimated anywhere in this thesis, so every net figure below is
+conditional on that convention holding.
+
+The financing term is charged on the debit balance of \eqref{eq:financing}, the long
+market value less the unit of equity. The gross ceiling of
+\Cref{tab:portfolioparams} binds at every rebalance, fixing that balance at one unit of
+net asset value. Financing is therefore a standing charge on a borrowing the book never
+lets go of rather than an occasional one, and it is close to invariant to the traded
+fraction. It enters every width's return
+identically for that reason, and reaches the width decision of \Cref{sec:con-choice}
+only through the differing volatilities of the books rather than through the charge
+itself.
+
+The ceiling is not a flattering choice, and the direction can be shown rather than
+asserted: the net Sharpe ratio is strictly decreasing in a common rescaling of the
+book, so \Cref{sec:fric-bridge} prices it at the most punitive point of the range
+from a gross ceiling of one to the four used here. \Cref{app:ceiling} gives the
+component scaling this rests on, and the two things it sets aside.
+
+\section{The gross-to-net bridge}
+\label{sec:fric-bridge}
+
+\Cref{tab:net-bridge} decomposes the distance between gross and net performance into
+its four components at every width and under both weighting schemes, for the reason
+given in \Cref{sec:lit-frictions}: a single net number would conceal which
+constraint binds and therefore which assumption the conclusion depends on.
+
+Spread and impact scale with turnover, and turnover rises as the tail narrows, while
+borrow and financing are levied on exposure and are close to flat across widths. The
+expected pattern is therefore that the net-of-cost width profile is flatter than the
+gross profile, and that if a narrow width wins gross it wins by less net, or loses.
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{figures/fig_cost_bridge.pdf}{%
+\includegraphics[width=\textwidth]{fig_cost_bridge.pdf}}{%
+\fbox{\parbox{0.9\textwidth}{\small\textbf{[Pending sweep]}\; Figure regenerated by the pipeline.}}}
+\caption[The gross-to-net bridge]{Annualised return from gross to net at the headline
+width and weighting, averaged across the five inverse-normal neural objectives, which
+is the book \Cref{tab:net-bridge} prices. The first step is the executable entry
+convention, priced against an intermediate book that enters at the next open and pays
+nothing; the four charged components are levied on that book. The steps reconstruct the
+distance exactly, so the bars close on the net bar. The labels are rounded to a tenth of
+a point and for that reason do not quite add to it on the page; the closure is checked
+on the unrounded returns.}
+\label{fig:cost-bridge}
+\end{figure}
+
+\Cref{fig:cost-bridge} shows the arithmetic before the table breaks it out by width.
+
+At the headline decile width under inverse-volatility sizing, the inverse-normal
+book earns $2214$ basis points per year gross and $1405$ net, so execution takes
+$809$ basis points a year, a little over a third of what the book earns before costs,
+of which the executable entry convention accounts for $67$ and the four charged
+components for $742$. The spread dominates that stack at base-case capital and at this
+width, at $360$ basis points, and impact is not the binding charge: at $130$ it sits
+below borrow at $152$. The two charges a turnover-based haircut omits altogether,
+borrow and financing, come to $252$ between them, a third of the charged stack and
+nearly twice the impact term, which is why a decomposition and not a blended rate is
+reported. These are annual drags on
+portfolio return rather than rates per traded dollar; no single per-traded-dollar
+spread rate exists, since each name is charged half its own quoted spread with the
+commission added on top, and \Cref{tab:net-bridge} carries the same decomposition at
+every width and under both weighting schemes.
+
+Impact is the component practitioners most often cite as the binding constraint on a
+strategy of this kind. Scaling it by the name's own volatility keeps it a visible share
+of the drag even for a book far too small to move the market, which a flat dollar
+coefficient would report as a rounding error, and it is the term whose weight grows
+with capital in the capacity analysis of \Cref{sec:fric-capacity}, where the assumed
+book size is the quantity being varied.
+
+The entry convention accounts for the remainder, and it is measured rather than inferred.
+The bridge runs through three books, not two: the gross book entering at the signal
+close, an intermediate book entering at the next open with every cost switched off, and
+the net book carrying the full stack. The step from the first to the second is the
+executable entry priced on its own, and at the headline configuration it is worth
+\entryhead\ of the \totalhead\ distance between gross and net, or \entryshare{}
+of it. The remainder is the charged stack above. Reporting the intermediate book is what turns that term from a
+plug into an estimate: under the two-regime bridge it could only be obtained by
+subtraction, so any cost escaping the component isolation would have been silently
+relabelled as an entry effect. The term is not signed across the grid. It is positive at
+every fraction but the narrowest under both schemes, and turns slightly negative there, $-44$ basis points under equal weighting and $-5$ under inverse-volatility
+sizing, and nothing should be read into that: it is the $1\%$ column of
+\Cref{sec:con-widths}, on which no conclusion in this thesis rests.
+
+The design gives the entry convention more prominence than the number supports: for
+the reason given in \Cref{sec:data-label}, the move that survives in a dollar-neutral
+book is more than an order of magnitude smaller than the price of trading the deciles.
+The overnight
+gain on each leg separately, and the $t$-statistic on their difference, are not
+among the frozen bridge outputs and are not reported here, so the statement rests on
+the aggregate entry term rather than on a leg-level decomposition of it. That term
+is enough for the question at issue: implementability does not bind at the entry.
+The close-to-close convention flatters the book, and it must be removed for the net
+figures to describe a portfolio anyone could have held, but it is a correction of
+the right sign and the wrong order of magnitude to be where the strategy is lost.
+
+No specification anywhere in the grid retains three quarters of its gross Sharpe
+ratio once the entry convention is made executable and the stack is charged, and at
+the headline width and weighting none retains two thirds, the highest being the
+gradient-boosted control at $0.659$
+(\Cref{tab:app-cross-gross,tab:app-cross-net}), so any performance figure quoted for
+this strategy is uninterpretable unless the convention it refers to is stated.
+
+\IfFileExists{tables/net_bridge.tex}{\input{tables/net_bridge}}{%
+\pend{Table \texttt{net\_bridge} regenerated by the pipeline.}}
+
+The representation contrast is then re-estimated on net returns. \Cref{tab:net-contrast}
+reports the paired Sharpe difference between arms before and after costs at each width.
+A contrast can narrow under costs for either of two reasons, and they are not the same
+finding. The better-ordering arm may hold the more expensive book, which is the
+reordering \citet{jensen2026implementable} describes and that this thesis is built to
+detect. Or the two arms may part with the same money against different realised
+volatilities, in which case the narrowing is arithmetic on the denominator of a Sharpe
+ratio and carries no implication about implementability at all. Differencing two Sharpe
+ratios cannot separate them; \Cref{tab:net-bridge} can, because it prices each arm's
+stack rather than netting the two.
+
+\IfFileExists{tables/net_contrast.tex}{\input{tables/net_contrast}}{%
+\pend{Table \texttt{net\_contrast} regenerated by the pipeline.}}
+
+The contrast narrows under costs but neither reverses nor loses significance. The pooled
+contrast is the primary endpoint, struck in \Cref{sec:data-inference} under the gross
+convention and re-struck here under the realistic one: the paired Sharpe difference
+falls from $+0.370$ gross ($t=4.46$, $p<0.00025$) to $+0.307$ net ($t=3.92$,
+$p=0.00050$), with a net confidence interval of $[+0.158, +0.457]$ that excludes zero.
+The net figure prices the same pre-specified quantity through execution; it is not a
+second endpoint, and it carries no multiplicity claim of its own. The advantage
+therefore survives execution without surviving it intact. Every per-objective contrast
+keeps its sign, but in the secondary family the Romano--Wolf stepdown leaves only two of
+the five individually significant net (\Cref{app:multiplicity}). The pooled result must not be read as five separate findings.
+
+On the bridge it is the second reason and not the first. The inverse-normal arm is the
+busier book, turning over $2.75$ per rebalance against $2.66$, and it does pay twelve
+basis points more at the spread; but it gives sixteen back at the entry convention, so
+the two arms part with almost exactly the same money, $809$ basis points a year against
+$804$. What separates them is what that charge is divided by. The inverse-normal book
+runs a realised volatility of $15.1\%$ against the percentile book's $16.8\%$, so an
+identical deduction costs the better book more of its Sharpe ratio: had the two paid
+precisely the same money, the attenuation would have been $0.056$ of the $0.062$
+observed. Nine tenths of it is the denominator.
+
+The width grid settles the mechanism, because the two candidate explanations disagree
+across it. The volatility gap between the arms falls from $15.8\%$ at the quintile to
+$-2.3\%$ at one percent, and the attenuation falls with it monotonically, from $+0.088$
+to $-0.011$, changing sign exactly where the gap does. The cost gap predicts none of
+that: it is erratic and twice negative, the inverse-normal arm being the \emph{cheaper}
+book at both the five percent and the one percent fractions while the contrast still
+narrows at the first and gains at the second. So the share of the gross advantage
+surviving execution in \Cref{tab:net-contrast} rises as the book narrows, from $72\%$
+at the quintile to $128\%$ at one percent, and it does so although the narrow book is by
+far the more expensive one to trade, at $1229$ basis points against $713$.
+
+The reordering that \citet{jensen2026implementable} describes is therefore not what this
+contrast exhibits. Costs compress the distance between the arms at the wider fractions
+without inverting it at any of them, but they do not compress it by charging the
+better-ordering book more: at the headline width that book is dearer by five basis
+points on a stack of eight hundred. What the net re-strike establishes is that the
+advantage survives execution, not that it was ever a trading-cost artefact.
+
+That compression is nonetheless the smaller of the two effects at work in this
+chapter. Netting is the only group within the exploratory family in which every
+member is significant under Benjamini--Hochberg at $q=0.10$, all \ExplNetN{} of
+them, with differences ranging from $-0.564$ to $-0.455$, which is more than the
+representation choice adds gross. The representation effect is real and it survives; it is not large
+beside the cost of trading.
+
+\section{Capacity}
+\label{sec:fric-capacity}
+
+The base case sets managed capital at \$1 million, and at that size each position
+trades a small share of the average daily volume of a top-\num{1000} name, the
+resulting charge of about two basis points per traded dollar sitting well inside the
+spread-and-commission rate. The base case therefore reports
+a book that is small enough not to move the market, and a net figure obtained at that
+size says nothing about the capacity of the strategy.
+
+That is why capacity is analysed. Because \eqref{eq:impact}
+makes impact depend on the traded fraction of average daily volume, the curve of net
+performance against managed capital is the economically informative object: it
+identifies the capital at which net performance reaches zero. \Cref{tab:capacity} reports that curve. The
+narrow widths are expected to saturate first, because the same notional is pushed
+through fewer names, which is the mechanism by which concentration and capacity trade
+against one another.
+
+\IfFileExists{tables/capacity.tex}{\input{tables/capacity}}{%
+\pend{Table \texttt{capacity} regenerated by the pipeline.}}
+
+The curve confirms both expectations. Net Sharpe at the decile falls monotonically
+as managed capital rises, and the break-even capital in the final row of
+\Cref{tab:capacity} falls monotonically as the traded fraction narrows, so the
+narrow widths saturate first and concentration is bought at the price of capacity:
+the same notional pushed through fewer names exhausts the market sooner. The
+base-case ordering of the components does not generalise upward. Impact enters the
+bridge third of the four at the decile, above financing and below borrow, and is the
+only one that grows with the size of the book: financing is a standing charge on a debit balance the gross ceiling
+fixes at every rebalance, borrow is levied on short exposure and holding period, and the spread is
+charged per traded dollar rather than per dollar managed. Because impact alone
+scales as $\sqrt{A}$ at fixed weights, and already exceeds financing at the base case,
+it must overtake borrow first and then the spread, and each of those crossings arrives
+at a smaller capital the narrower the book. The net Sharpe levels and the break-even capital are
+read from \Cref{tab:capacity}; the capital at which impact overtakes each of the
+other charges is not among the frozen outputs and is not quoted.
+
+Break-even capital therefore scales as $1/\kappa^{2}$ in the impact prefactor, so a
+reader who holds a different view of $\kappa$ can rescale the whole table without
+re-estimating anything (\Cref{app:ceiling}). The value used here reproduces the costs
+\citet{frazzini2018trading} record at the participation rates they report, so the
+capacities are priced at the execution a large institutional manager achieved. The
+operative assumption is instead the single-day participation convention stated in the
+caption. A desk that works each rebalance over several days pays less impact than the
+convention charges, though less than the arithmetic of the law alone implies: the
+costs the prefactor is calibrated to were themselves realised over trade horizons that
+run past a single day, so part of that scheduling is already in the figure. What is
+not priced anywhere is the tracking error such a schedule buys against the paper book.
+
+\section{What survives}
+\label{sec:fric-conclusion}
+
+Four claims are commonly conflated under the phrase ``the strategy works'', which
+compresses them into one and thereby overstates the weakest.
+
+\begin{enumerate}[label=\textbf{C\arabic*.},leftmargin=2.6em]
+\item \emph{Statistically predictive.} The scores order the cross-section better than
+      chance, measured by the rank information coefficient and its information ratio
+      over the evaluated dates.
+\item \emph{Gross profitable.} The traded book earns a positive risk-adjusted return
+      before costs, under an entry convention no investor could have achieved.
+\item \emph{Net profitable.} The same book earns a positive risk-adjusted return after
+      the entry convention is made executable and the cost stack is charged.
+\item \emph{Capacity bearing.} The net result persists at a capital base large enough to
+      be of interest to an institutional allocator, rather than only at the base case.
+\end{enumerate}
+
+A strategy can satisfy C1 and C2 while failing C3. The width-checking rule of
+\Cref{sec:con-choice}, applied to \Cref{tab:net-bridge}, returns the
+$10\%$ fraction under both weighting schemes, by a margin in net Sharpe of $0.075$
+over the $5\%$ level under inverse-volatility sizing and $0.040$ over the quintile
+under equal weighting.
+
+The step from C2 to C3 bundles two changes of very unequal size, and the bridge of
+\Cref{sec:fric-bridge} separates them. Making the entry executable is what the claim
+turns on logically: a close-to-close figure is not a portfolio anyone could have
+held, so C2 is an accounting benchmark and not a performance claim. The entry convention
+accounts for at most $67$ basis points a year anywhere in the grid, against a
+gross-to-net distance of between $682$ and $1229$, so the step from C2 to C3 is almost
+entirely the price of trading and not the cost of waiting a day to enter.
+
+The classification also determines what may be said about the short leg. Since
+\Cref{sec:con-legs} finds the short leg to be a variance hedge gross and not a return
+source, borrow is a charge levied on a diversification benefit rather than on an alpha
+stream, and the correct question is whether the reduction in volatility is worth the
+fee. On the net comparison of \Cref{sec:con-legs} the answer depends on the encoding.
+The reduction covers its fee in seven of the twelve cells, and the five where it does
+not are exactly the five percentile ones, which makes the verdict a statement about the
+representation the book is built on as much as about the leg or this cost
+parameterisation. The alternative it is measured against holds only for an investor free
+to run the resulting market exposure.
+
+C1 and C2 are supported, C3 is supported at every traded fraction and under both
+weighting schemes at the base-case parameterisation of \Cref{tab:costs}, and C4 is
+not. The scores order the cross-section better than chance in both neural arms
+(\Cref{tab:rep-ordering-delta}), and C3 survives the entry convention and the full
+charged stack across the whole width grid, the narrowest fraction still netting a
+Sharpe ratio of $0.61$ (\Cref{tab:net-bridge}). The decile is where the margin is
+widest rather than where the sign turns.
+
+Two qualifications travel with that verdict, and the classification exists to keep them
+visible. The first is that C1 does not carry C3. At the traded decile under
+inverse-volatility sizing the XGBoost control has the highest rank information
+coefficient of any cell, yet a gross Sharpe ratio below every inverse-normal neural cell
+and a net Sharpe ratio that four of the five exceed; neither ordering holds at every
+fraction of the grid. The pooled net margin is $+0.052$, which this sample cannot
+resolve, and it turns to $-0.014$ under equal weighting, so ordering quality and
+portfolio quality are ranked differently by the same evidence while the two families are
+not separated by it net of costs (\Cref{sec:rep-competitor}). The second is that C4 is
+answered at \$1 million and only through the replayed grid: the break-even capital in
+the final row of \Cref{tab:capacity} marks where the net result of C3 expires, and at
+the decile it arrives at \$140 million, which is short of institutional scale. That
+figure carries the impact prefactor with it, and \Cref{sec:fric-capacity} gives the
+rescaling. The prefactor is not itself a conservative choice: it reproduces the costs
+\citet{frazzini2018trading} record at the participation rates they report. What the
+break-even does inherit is the single-day participation convention of
+\Cref{tab:capacity}, and \Cref{sec:fric-capacity} states how far that carries. It also
+inherits the terminal date: struck at the family book's last peak before the episode it
+is \$193 million rather than \$140 million (\Cref{tab:endpoint-sensitivity}), so the
+figure carried here is the low end of the range the sample supports rather than a point
+estimate. Capacity is also the one verdict in this chapter whose \emph{shape} turns on a
+single component: borrow and financing do not vary with managed capital, so they do not
+bend the curve and impact alone does. They do enter its level, and quadratically, since
+the break-even is struck where the base-case net return is exhausted and that return is
+net of all four charges. A reader who prices borrow or financing differently therefore
+moves the break-even without moving the shape of the curve, which is why the level
+results of \Cref{sec:fric-bridge} are insensitive to the parameter that decides this
+one.
+
+To these must be added a caveat that no full-sample average conveys: every sweep
+specification, the XGBoost control included, reaches its maximum drawdown in 2025,
+and none has recovered by the last observation, so the deepest episode in the sample
+is still open at the point where the net figures above are struck.

@@ -1,0 +1,13 @@
+numpy==2.4.4
+pandas==3.0.3
+pyarrow==24.0.0
+scipy==1.17.1
+pyyaml==6.0.3
+# CUDA build: pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+# (the PyPI default resolves to the +cpu wheel; results are device-equivalent but slower)
+torch==2.11.0
+matplotlib==3.10.9
+pytest==9.0.3
+xgboost==3.2.0
+duckdb==1.5.5
+scikit-learn==1.8.0

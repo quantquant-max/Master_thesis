@@ -1,0 +1,32 @@
+\begin{table}[!htbp]
+\centering
+\caption[Leg decomposition by specification]{Long/short decomposition of the gross book at the headline width and weighting. Additive contributions split the combined annualised return by the sign of the weight and sum to it exactly; standalone Sharpe ratios renormalise each leg as its own portfolio and are \emph{not} additive. Correlation is between the two monthly leg series. Computed at this configuration only.}
+\label{tab:legs}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{\textbf{Additive}} & \multicolumn{3}{c}{\textbf{Standalone Sharpe}} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+\textbf{Objective} & \textbf{Arm} & \textbf{Long} & \textbf{Short} & \textbf{Long} & \textbf{Short} & \textbf{Combined} & \textbf{Corr.} \\
+\midrule
+RankNet           & Percentile      & $+35.33\%$ & $-17.56\%$ & $+0.896$ & $-0.414$ & $+1.009$ & $-0.874$ \\
+                  & Inverse-normal  & $+37.55\%$ & $-14.68\%$ & $+0.950$ & $-0.333$ & $+1.490$ & $-0.905$ \\
+\midrule
+LambdaRankIC      & Percentile      & $+34.12\%$ & $-16.50\%$ & $+0.886$ & $-0.395$ & $+1.083$ & $-0.886$ \\
+                  & Inverse-normal  & $+37.37\%$ & $-14.57\%$ & $+0.972$ & $-0.350$ & $+1.586$ & $-0.912$ \\
+\midrule
+Margin ranking    & Percentile      & $+34.26\%$ & $-16.87\%$ & $+0.874$ & $-0.399$ & $+1.123$ & $-0.901$ \\
+                  & Inverse-normal  & $+37.59\%$ & $-16.54\%$ & $+0.965$ & $-0.397$ & $+1.398$ & $-0.906$ \\
+\midrule
+Soft-Spearman     & Percentile      & $+34.75\%$ & $-15.32\%$ & $+0.877$ & $-0.322$ & $+1.119$ & $-0.888$ \\
+                  & Inverse-normal  & $+36.14\%$ & $-14.15\%$ & $+0.922$ & $-0.292$ & $+1.452$ & $-0.914$ \\
+\midrule
+RankCosine        & Percentile      & $+35.52\%$ & $-15.18\%$ & $+0.903$ & $-0.321$ & $+1.174$ & $-0.887$ \\
+                  & Inverse-normal  & $+36.33\%$ & $-14.36\%$ & $+0.927$ & $-0.301$ & $+1.431$ & $-0.910$ \\
+\midrule
+Gradient boosting & Percentile      & $+37.79\%$ & $-14.19\%$ & $+0.981$ & $-0.320$ & $+1.335$ & $-0.870$ \\
+                  & Inverse-normal  & $+37.79\%$ & $-14.19\%$ & $+0.981$ & $-0.320$ & $+1.335$ & $-0.870$ \\
+\bottomrule
+\end{tabular}
+\end{table}

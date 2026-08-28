@@ -1,0 +1,270 @@
+% =============================================================================
+\chapter{Introduction}
+\label{ch:intro}
+% =============================================================================
+
+\section{From a good ranking to a good portfolio}
+\label{sec:intro-gap}
+
+The economic content of a cross-sectional equity signal lies in the ordering it
+imposes on the investable universe. A manager who buys the top fraction of a sorted
+list and sells the bottom fraction is indifferent to the level of any individual
+forecast, provided that outperformers are placed above underperformers
+\citep{grinold2000active}. Empirical practice has organised itself around that
+observation. Signal quality is commonly judged by the rank information
+coefficient, the period-by-period Spearman correlation between predicted scores and
+subsequently realised returns \citep{coqueret2020machine}, and the machine-learning
+asset-pricing literature reports portfolio sorts as the economic counterpart of its
+statistical results \citep{gu2020empirical}.
+
+The difficulty is that the rank information coefficient and the traded portfolio are
+separated by a sequence of decisions that receive far less attention than the model
+itself. A score vector must first be mapped into a selected set of names, then into
+position sizes, then into a book of a particular concentration, and finally into
+returns net of the cost of trading it. Each of those steps can amplify, dilute, or
+reverse a difference that looks small in a full-cross-section metric, and the
+ranking of competing models is not preserved along the chain: a specification
+ordering the whole cross-section slightly better may hold a book that is more
+concentrated, more volatile, or more expensive to turn over. The evidence that
+trading costs reorder
+nominally profitable strategies is by now substantial: \citet{korajczyk2004momentum}
+locate the capital at which momentum exhausts its own liquidity,
+\citet{novymarx2016taxonomy} show that realistic costs materially reduce, and for
+high-turnover strategies eliminate, the profitability of documented
+anomalies, and \citet{chen2023zeroing} find little that survives publication
+and costs together. The size of the wedge is nevertheless contested: the live
+execution record of \citet{frazzini2018trading} places realised costs for a large
+manager an order of magnitude below several academic estimates.
+\citet{jensen2026implementable} push
+the argument furthest, showing that accounting for implementation shifts the frontier
+itself rather than translating it downward.
+
+This thesis takes that transmission chain as its object of study, asking where along
+the path from the numerical representation of the inputs to net performance an
+apparent advantage survives or disappears. Four dimensions are varied, and
+\Cref{fig:pipeline} shows what is held fixed around them.
+
+\section{Four choices along the chain}
+\label{sec:intro-choices}
+
+Four decisions structure the empirical work. Three of them are argued over in the
+literature. The representation, in the
+empirical asset-pricing applications, is inherited as a preprocessing convention
+rather than defended, and it is taken first for that reason.
+
+\paragraph{Feature representation.}
+The population target of a ranking objective is invariant to any strictly increasing
+transformation of the features, but its optimisation need not be: a neural scorer
+trained by stochastic gradient descent has no reason to be indifferent to the spacing
+of its inputs, which enters the local curvature of the loss surface and the relative
+magnitude of the gradients that different regions of the cross-section generate
+\citep{lecun2012efficient}. A
+linearly centred percentile rank places names uniformly on an interval and therefore
+compresses the extremes relative to the middle. An inverse-normal rank, defined by
+$z_i = \Phi^{-1}\!\left(r_i/(n+1)\right)$, preserves the ordering exactly while
+stretching the tails. Since the traded book is formed from the tails, a transform
+that changes nothing ordinally may still change the fitted score geometry precisely
+where it matters economically.
+
+Those two mappings differ in the size of the numbers they produce as well as in their
+spacing, so the axis carries a third arm: the uniform spacing at the normal scale,
+blown up by an analytic constant. It splits their contrast into a pure scale term and
+a shape term at matched scale, which that pair cannot separate on its own, and a
+convergence-matched re-estimate repeats the contrast at a second operating point.
+
+\paragraph{Ranking objective.}
+Learning-to-rank losses were developed for
+information retrieval, where the governing metrics are position-discounted and
+top-heavy \citep{jarvelin2002cumulated, burges2010ranknet}. The rank information
+coefficient is neither: it weights the cross-section symmetrically and penalises an
+inversion in proportion to the rank distance it spans. Pairwise objectives such as
+RankNet treat every inversion as equally costly \citep{burges2005learning}, whereas
+LambdaRankIC weights each pair by the change in rank correlation that swapping it
+would produce \citep{lin2026lambdarankic}. Listwise objectives read the entire
+cross-section at once. These families need not agree, and if the representation
+effect is genuine it should not be confined to a single loss.
+
+\paragraph{Weighting scheme.}
+Equal weighting within each leg is the most transparent possible mapping from a
+selected set to a book: it reflects the model's selection and nothing else. Inverse-volatility sizing is
+closer to practice and usually improves risk-adjusted performance, but it also mixes
+the model's selection with a risk-management rule that is known to help on its own
+\citep{barroso2015momentum, moreira2017volatility}. A representation effect that
+appears only under inverse-volatility weighting is a different, and weaker, finding
+than one that survives equal weighting, because the former may reflect an interaction
+with the sizing rule and not better stock selection. Both schemes are therefore run,
+with equal weighting as the benchmark, on its strong record against optimised
+alternatives once estimation error is taken seriously \citep{demiguel2009optimal}.
+
+\paragraph{Traded tail width.}
+Narrowing the traded book concentrates the signal but raises idiosyncratic risk,
+turnover, and execution cost, and it shrinks the number of names across which
+estimation error can diversify. The width that is best gross therefore need not be
+the width that is best net.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=3mm,
+  box/.style={draw,rounded corners=2pt,align=center,font=\scriptsize,
+              text width=1.85cm,minimum height=1.35cm,inner sep=2pt},
+  arr/.style={-{Latex[length=2mm]},thick}
+]
+\node[box] (a) {Point-in-time characteristics};
+\node[box,right=of a] (b) {Rank representation};
+\node[box,right=of b] (c) {Ranking objective};
+\node[box,right=of c] (d) {Cross-sectional scores};
+\node[box,right=of d] (e) {Weighting and tail width};
+\node[box,right=of e] (f) {Net implementable performance};
+\draw[arr] (a) -- (b);
+\draw[arr] (b) -- (c);
+\draw[arr] (c) -- (d);
+\draw[arr] (d) -- (e);
+\draw[arr] (e) -- (f);
+\end{tikzpicture}%
+}
+\caption[Research design pipeline]{The transmission chain studied in this thesis.
+The panel, label, walk-forward schedule, architecture, seeds, and execution rules
+are held fixed throughout. The representation, the ranking objective, the weighting
+scheme, and the traded fraction are varied one stage at a time, so that a difference
+observed at the end of the chain can be traced to the choice that was varied;
+\Cref{sec:intro-scope} states what that attribution does and
+does not license.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Research questions}
+\label{sec:intro-questions}
+
+The thesis addresses six questions, ordered along the transmission chain of
+\Cref{fig:pipeline}.
+
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=2.6em]
+\item Does the numerical mapping applied to within-date feature ranks change the
+      long-short portfolio performance of a neural ranking model, when the ordinal
+      information, the training target, and every other element of the pipeline are
+      held fixed?
+\item Is any such effect a property of one objective, or does it persist across the
+      pairwise and listwise ranking families, and does a gradient-boosted benchmark
+      respond in the way the theory of monotone transformations predicts?
+\item Does the effect survive equal weighting, or does it require inverse-volatility
+      sizing: is the mechanism better stock selection or an interaction
+      with the risk-based weighting rule?
+\item How does the traded tail width affect gross performance, turnover,
+      concentration, and drawdown, and does the preferred width depend on the
+      weighting scheme?
+\item Which combinations of objective, representation, weighting, and width retain
+      economically meaningful performance, judged by the net Sharpe ratio and the
+      capital at which it survives, once an executable entry convention and a
+      capacity-aware cost stack are imposed?
+\item What do the separate long and short legs, the subperiod record, and the
+      drawdown episodes common to every specification reveal about the
+      conditions under which the results hold?
+\end{enumerate}
+
+\section{Contributions}
+\label{sec:intro-contrib}
+
+The controlled measurement of feature representation as a modelling choice in
+cross-sectional ranking is the central contribution. The representation is varied
+while the target encoding, the feature set, the architecture, the seeds, the folds,
+and the portfolio rules are held constant, and the contrast is repeated across five
+ranking objectives, so the finding does not rest on a single loss function, though
+the five cells share the panel, the folds and the seeds, and are read throughout as
+correlated readings of one design rather than as independent replications
+(\Cref{sec:rep-pooling}). The
+quantity has, to the best of my knowledge, no established magnitude at the portfolio
+level in the cross-sectional asset-pricing setting, and supplying one is the point of
+the exercise; \Cref{sec:lit-representation} documents how the default encoding is
+inherited and how rarely the choice is examined.
+
+The gradient-boosted benchmark carries a methodological point. The centred percentile
+and the inverse-normal encodings are strictly monotone functions of the same
+within-date uniform rank, so a ranker that splits on thresholds should be indifferent
+between them up to the discretisation of its split search. That prediction makes the
+tree a placebo control isolating
+the residual channels rather than a second test of the same hypothesis;
+\Cref{sec:meth-tree} develops the argument.
+
+The same cell doubles as the study's only competitive reference point, a role it was not
+built for and which none of the six questions of \Cref{sec:intro-questions} asks. Fitted
+on the identical surface, at the traded decile under inverse-volatility sizing, the
+gradient-boosted ranker carries a higher gross Sharpe ratio than every cell of the
+percentile arm and a lower one than every cell of the inverse-normal arm, while earning a
+higher return than any cell of either. The neural family changes position relative to it
+between the two arms while the architecture, the folds and the portfolio rules do not,
+which is what makes the model-class comparison and the representation result the same
+finding rather than two. The margin is
+narrower under the other weighting rule: three inverse-normal cells sit below the control
+gross under equal weighting, and net the pooled margin changes sign between the two
+schemes. \Cref{sec:rep-competitor} states the levels, the margin net of costs under both
+schemes, and the reasons no test is attached to the comparison in either cost regime.
+
+The implementation layer is carried end to end. Frozen score vectors are run through
+a deliberately plain execution, including a square-root impact term
+\citep{toth2011anomalous}, and the resulting gross-to-net bridge is reported component
+by component at every tail width. The two legs are
+reported separately, the sample is decomposed into economically defined subperiods,
+and the drawdown common to every specification is analysed in its own section.
+
+\section{What this thesis does not claim}
+\label{sec:intro-scope}
+
+Three limits on interpretation apply throughout Parts II and III.
+
+The evidence comes from one panel, one label, one architecture, and five ranking
+objectives. What is measured is the effect of the encoding on a five-member
+rank-averaged ensemble of a single fixed neural surface, estimated on one sample of
+US common equity, and nothing here establishes that an inverse-normal encoding helps
+any estimator on any data. The gradient-boosted and linear cells bound the claim from
+one side, by identifying model families in which the effect does not appear, but they
+do not extend it to families that were not run. The level comparison against the
+gradient-boosted cell carries a further limit of its own. It is descriptive throughout,
+it rests on a single tree configuration that received no search, it is struck at one
+traded fraction under one weighting rule and its net margin reverses in sign under the
+other, and that margin is in any case inside what this sample can resolve, so nothing below should be read as
+establishing that a neural ranker is preferable to a gradient-boosted one in general.
+
+The architecture and optimiser settings follow standard practice for tabular networks
+and are held fixed across every cell, with no hyperparameter search for any
+representation arm or any objective. This buys a common operating point on which the
+treatments can be compared under identical settings, at the cost of reporting no cell
+at its best attainable configuration, and it leaves open whether the common settings
+suit the arms unequally. The convergence-matched re-estimate of \Cref{tab:controls}
+answers the sharpest form of that objection, that the fixed budget rather than the
+encoding produces the contrast, by letting every cell train to its own validation
+optimum. The contrast survives that change in the respect the objection is about: it
+keeps its sign in every objective and, gross, about four fifths of its pooled magnitude.
+It survives it less comfortably in two others. Re-tuning the budget arm by arm makes the
+two books behave less alike, the standard error of the total rises by more than half in
+consequence, and the pooled figure clears conventional significance in neither cost
+regime; and the division of the total between its two steps, which is unchanged gross,
+comes apart net, where the smaller step is the one left standing.
+\Cref{sec:rep-controls} reports both, and reads the widened intervals as a cost of the
+treatment rather than as evidence against the effect. Whether
+a full per-cell hyperparameter search would widen or narrow the measured differences
+remains a question this design does not answer.
+
+The cost model is partly measured and partly assumed, so the net figures are a point
+estimate under a stated mid-range parameterisation; \Cref{sec:fric-assumptions}
+identifies which components rest on assumption. The executable entry convention
+belongs to the same layer. It is required for the net figures to describe a portfolio
+anyone could have held, and \Cref{sec:fric-bridge} measures its size directly.
+
+\section{Structure}
+\label{sec:intro-structure}
+
+The remainder of Part I positions and specifies the study: \Cref{ch:literature}
+reviews the literatures and closes with the hypotheses, \Cref{ch:data} fixes the data,
+the universe, the label and the protocol, and \Cref{ch:methodology} defines the
+treatments, the portfolio construction and the cost model. Part II follows the
+transmission chain of \Cref{fig:pipeline}: \Cref{ch:representation} measures the
+representation contrast on identical score vectors, so that the criteria of
+\eqref{eq:criteria-chain} can be compared, \Cref{ch:construction} varies the traded
+fraction and the weighting scheme, and \Cref{ch:frictions} replays the frozen scores
+through the cost stack. Part III interprets the evidence: \Cref{ch:robustness}
+decomposes the sample into regimes, treats the common drawdown as an object of study,
+and states the alternative explanations, and \Cref{ch:conclusion} answers the six
+questions and records the limitations. The appendices carry the inventories, the full
+cross of results, and the reproducibility trail.

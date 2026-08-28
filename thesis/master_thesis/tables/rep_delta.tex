@@ -1,0 +1,19 @@
+\begin{table}[!htbp]
+\centering
+\caption[Paired representation contrasts]{Paired Sharpe differences and their inference, computed on the $272$ monthly rebalances of April 2003 to November 2025. $\Delta^{\text{repr}}$ is the inverse-normal minus percentile contrast of \eqref{eq:delta-decomp}. Standard errors are Ledoit--Wolf HAC, intervals $\pm 1.96$ of them, $p_{\text{HAC}}$ the unadjusted two-sided value and $p_{\text{RW}}$ the Romano--Wolf stepdown over the five objectives. The pooled row is the primary endpoint, carries a studentised bootstrap interval, and needs no multiplicity adjustment.}
+\label{tab:rep-delta}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Objective} & \textbf{Contrast} & \textbf{$\Delta$SR} & \textbf{95\% CI} & \textbf{$p_{\text{HAC}}$} & \textbf{$p_{\text{RW}}$} \\
+\midrule
+RankNet         & Total & $+0.481$ & $[+0.270,\,+0.692]$ & 0.000 & 0.000 \\
+LambdaRankIC    & Total & $+0.503$ & $[+0.299,\,+0.707]$ & 0.000 & 0.000 \\
+Margin ranking  & Total & $+0.275$ & $[+0.011,\,+0.540]$ & 0.041 & 0.115 \\
+Soft-Spearman   & Total & $+0.333$ & $[+0.084,\,+0.581]$ & 0.009 & 0.036 \\
+RankCosine      & Total & $+0.257$ & $[-0.018,\,+0.532]$ & 0.067 & 0.115 \\
+\addlinespace
+\textbf{Pooled} & Total & $\mathbf{+0.370}$ & $[+0.216,\,+0.523]$ & 0.000 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,25 @@
+\begin{table}[!htbp]
+\centering
+\caption[Gross performance across tail widths]{Gross performance across the traded-fraction grid under both weighting schemes, averaged across the five neural objectives in the inverse-normal arm. \textbf{Two bases share this table.} Return and maximum drawdown are stated on the book rescaled to $15\%$ annualised volatility (\Cref{sec:rep-estimands}), so that widths are comparable at a common risk target; volatility is the \emph{realised} figure, which is the quantity that differs across widths and would be $15\%$ in every row if it were normalised too. Return divided by volatility is therefore not the Sharpe ratio in the column beside it: the raw return is Sharpe $\times$ realised volatility. Sharpe and turnover are invariant to the normalisation. Turnover is one-side net per rebalance. Names is the realised count per side, not an effective count: under inverse-volatility sizing the concentration-adjusted figure is strictly smaller.}
+\label{tab:width-gross}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& & & & \multicolumn{1}{c}{\footnotesize at $15\%$ vol} & \multicolumn{1}{c}{\footnotesize realised} & \multicolumn{1}{c}{\footnotesize at $15\%$ vol} & \\
+\textbf{Weighting} & \textbf{$\alpha$} & \textbf{Names} & \textbf{Sharpe} & \textbf{Return} & \textbf{Vol.} & \textbf{Max DD} & \textbf{Turnover} \\
+\midrule
+Equal & 20\% & 200 & 1.388 & 20.8\% & 13.2\% & -35.2\% & 2.30 \\
+ & 10\% & 100 & 1.361 & 20.4\% & 17.5\% & -39.5\% & 2.65 \\
+ & 5\% & 50 & 1.251 & 18.8\% & 22.7\% & -35.2\% & 2.91 \\
+ & 2.5\% & 25 & 1.153 & 17.3\% & 30.1\% & -33.0\% & 3.10 \\
+ & 1\% & 10 & 0.903 & 13.5\% & 42.3\% & -29.2\% & 3.33 \\
+\midrule
+Inverse-vol.\  & 20\% & 200 & 1.448 & 21.7\% & 11.8\% & -32.0\% & 2.39 \\
+ & 10\% & 100 & 1.471 & 22.1\% & 15.1\% & -38.6\% & 2.74 \\
+ & 5\% & 50 & 1.312 & 19.7\% & 19.6\% & -35.3\% & 2.98 \\
+ & 2.5\% & 25 & 1.199 & 18.0\% & 26.3\% & -32.0\% & 3.17 \\
+ & 1\% & 10 & 0.939 & 14.1\% & 37.9\% & -28.6\% & 3.38 \\
+\bottomrule
+\end{tabular}
+\end{table}

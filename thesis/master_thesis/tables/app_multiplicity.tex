@@ -1,0 +1,54 @@
+\begin{table}[p]
+\centering
+\caption[Inference tiers and multiplicity control]{\textbf{Family membership for each inference tier, and what the multiplicity correction removes.} The tiers are fixed in \Cref{sec:data-inference} before any result is read. Survivors are counted at the conventional threshold for the tier: $p<0.05$ for the primary and secondary families and $q<0.10$ for the exploratory one. The two right-hand columns of Panel A differ only through the correction, so the gap between them is what multiplicity control costs. Panel B gives the secondary family under both cost regimes, the gross half of which is \Cref{tab:rep-delta}. Panel C breaks the exploratory family into the questions it answers.}
+\label{tab:app-multiplicity}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\makebox[\textwidth][l]{%
+\begin{tabular}{@{}llrlrr@{}}
+\toprule
+\multicolumn{6}{@{}l}{\textbf{Panel A. Tiers}} \\
+\addlinespace[0.2em]
+\textbf{Tier} & \textbf{Family} & $m$ & \textbf{Correction} & \textbf{Raw} & \textbf{Adjusted} \\
+\midrule
+Primary (gross) & Pooled $\Delta^{\text{repr}}$ & $1$ & None & $1$ & $1$ \\
+Primary (net) & Pooled $\Delta^{\text{repr}}$ & $1$ & None & $1$ & $1$ \\
+Secondary (gross) & Per-objective $\Delta^{\text{repr}}$ & $5$ & Romano--Wolf & $4$ & $3$ \\
+Secondary (net) & Per-objective $\Delta^{\text{repr}}$ & $5$ & Romano--Wolf & $4$ & $2$ \\
+Exploratory & 4 question groups, Panel C & $97$ & Benjamini--Hochberg & $24$ & $18$ \\
+\bottomrule
+\end{tabular}}
+\vspace{0.8em}
+\makebox[\textwidth][l]{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\multicolumn{7}{@{}l}{\textbf{Panel B. Secondary family, both regimes}} \\
+\addlinespace[0.2em]
+ & \multicolumn{3}{c}{\textbf{Gross}} & \multicolumn{3}{c}{\textbf{Net}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\textbf{Objective} & $\Delta$SR & $t$ & $p_{\text{RW}}$ & $\Delta$SR & $t$ & $p_{\text{RW}}$ \\
+\midrule
+RankNet & $+0.481$ & $+4.47$ & $0.0005$ & $+0.404$ & $+3.99$ & $0.0012$ \\
+LambdaRankIC & $+0.503$ & $+4.82$ & $0.0002$ & $+0.434$ & $+4.40$ & $0.0005$ \\
+Margin ranking & $+0.275$ & $+2.04$ & $0.1155$ & $+0.265$ & $+2.03$ & $0.1215$ \\
+Soft-Spearman & $+0.333$ & $+2.62$ & $0.0362$ & $+0.252$ & $+2.08$ & $0.1215$ \\
+RankCosine & $+0.257$ & $+1.83$ & $0.1155$ & $+0.183$ & $+1.41$ & $0.1830$ \\
+\bottomrule
+\end{tabular}}
+\vspace{0.8em}
+\makebox[\textwidth][l]{%
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\multicolumn{4}{@{}l}{\textbf{Panel C. Exploratory family}} \\
+\addlinespace[0.2em]
+\textbf{Question} & \textbf{Tests} & \textbf{Raw $p<0.05$} & \textbf{BH $q<0.10$} \\
+\midrule
+Traded fraction against the decile & $60$ & $4$ & $1$ \\
+Net against gross & $15$ & $15$ & $15$ \\
+Equal against inverse-volatility & $15$ & $2$ & $0$ \\
+Ordering quality, arm against arm & $7$ & $3$ & $2$ \\
+\midrule
+\textbf{All} & $97$ & $24$ & $18$ \\
+\bottomrule
+\end{tabular}}
+\end{table}

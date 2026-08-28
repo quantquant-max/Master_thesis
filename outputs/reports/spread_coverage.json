@@ -1,0 +1,36 @@
+{
+ "cells": {
+  "repr_mlp_lambdarankic__x_int": {
+   "traded_notional": 1506.2057000017112,
+   "notional": {
+    "quoted": 1473.4660355001383,
+    "carried": 31.839423709381535,
+    "floor": 0.9002407921912142
+   },
+   "share": {
+    "quoted": 0.9782634838644312,
+    "carried": 0.021138828321619924,
+    "floor": 0.0005976878139487796
+   },
+   "rebalances": 272,
+   "rebalances_using_the_floor": 7,
+   "last_rebalance_using_the_floor": "2003-10-31"
+  },
+  "repr_mlp_ranknet__x_pct": {
+   "traded_notional": 1440.5114838039763,
+   "notional": {
+    "quoted": 1406.4773896204974,
+    "carried": 33.272104802674704,
+    "floor": 0.7619893808042147
+   },
+   "share": {
+    "quoted": 0.9763736043994564,
+    "carried": 0.02309742419741955,
+    "floor": 0.0005289714031241321
+   },
+   "rebalances": 272,
+   "rebalances_using_the_floor": 8,
+   "last_rebalance_using_the_floor": "2004-02-27"
+  }
+ }
+}

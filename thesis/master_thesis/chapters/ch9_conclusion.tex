@@ -1,0 +1,616 @@
+% =============================================================================
+\chapter{Conclusion}
+\label{ch:conclusion}
+% =============================================================================
+
+\section{Answers to the research questions}
+\label{sec:concl-questions}
+
+\Cref{sec:intro-questions} posed six questions, ordered so that each presupposes an
+answer to the one before it. They are answered here in the same order and with the same
+scope restrictions, so that the boundaries of \Cref{sec:intro-scope} apply to the
+answers as stated.
+
+\paragraph{Q1. Does the numerical mapping of within-date ranks change portfolio
+performance?} Yes, and materially: \Cref{hyp:representation} is supported at the primary
+tier, in the direction it specified. The inverse-normal arm is ahead of the percentile
+arm in every one of the five objectives, gross (\Cref{tab:rep-primary}) and net
+(\Cref{tab:app-cross-net}). The
+primary endpoint, the pooled contrast of \eqref{eq:delta-decomp}, is $+0.370$ gross and $+0.307$ net, both clearing the studentised bootstrap on intervals
+excluding zero
+(\Cref{tab:rep-delta,tab:controls}, \Cref{sec:rep-economics}). As the single
+pre-specified contrast it carries no multiplicity adjustment. The secondary family is
+weaker than the pooled figure alone would suggest: under the Romano--Wolf stepdown only
+RankNet and LambdaRankIC are individually significant in both regimes
+(\Cref{app:multiplicity}).
+
+\Cref{tab:controls} qualifies the answer, and this is where it is least comfortable. The
+decomposition of \eqref{eq:delta-decomp} allocates $+0.224$ of the gross contrast to the
+pure scale term, which cannot reorder anything, against $+0.146$ to the shape term at
+matched scale. The scale term is significant in both regimes; the shape term is marginal in
+both. Net, the scale interval clears zero and the shape interval does not. The two steps are separated from
+each other on dispersion but not on the means (\Cref{sec:concl-findings},
+\Cref{tab:rep-dissociation}). That the mapping changes performance is established. That
+the carrier is the geometry of the transform rather than the conditioning of the
+optimisation is not, and the architecture, measured at initialisation, points the other
+way (\Cref{sec:meth-2x2}, \Cref{app:activation}): the step the returns identify as the
+larger one is the step that changes how much of the network's nonlinearity is engaged.
+
+That has a practical form, and it is the more useful statement of the result. The
+scale-matched arm is the field's default encoding divided by its own standard deviation,
+so the first step of \eqref{eq:delta-decomp} is standardisation and nothing more exotic.
+The defensible conclusion is therefore that the convention of presenting ranks on
+$[-\tfrac12,\tfrac12]$ is a mis-scaling rather than that ranks should be mapped through
+$\Phi^{-1}$; \Cref{sec:rep-practice} sets out the evidence and \Cref{sec:concl-practice}
+the recommendation. What the convergence-matched re-estimate settles is narrower, and it
+is worth stating precisely: whether the division between the two steps is an artefact of
+the fixed budget. Gross it is not. The gap between the two steps changes by $+0.018$
+against a standard error of $0.139$, and letting each cell train to its own optimum
+costs the scale term $0.049$ against the shape term's $0.031$, which is not the margin
+the conditioning objection needs (\Cref{sec:rep-controls}). The pooled total does not
+clear $5\%$ gross, at $p=0.0585$, while retaining four fifths of its fixed-budget value.
+Net it falls further short ($+0.191$ against $+0.307$, $p=0.1447$, on an interval
+covering zero), the estimate itself giving up nearly two fifths rather than only its
+precision, and the ordering of the two steps reverses; at three quarters of a standard
+error that is a reading this sample does not resolve, and \Cref{sec:concl-limits}
+carries it.
+
+\paragraph{Q2. Is the effect a property of one objective or of the representation?} Of
+the representation, so far as five correlated objectives can establish it. The sign of
+$\Delta^{\text{repr}}$ favours the inverse-normal arm in all five objectives in both
+panels of \Cref{fig:rep-forest}, which is what \Cref{hyp:robustness} predicts.
+Individual resolution is a second question and the two answers differ. Under the
+Romano--Wolf stepdown that adjusts the secondary family, three of the five contrasts
+clear $5\%$ gross and two clear it in both cost regimes (\Cref{app:multiplicity}), so
+the hypothesis is supported on the stability of the sign and only partly on the
+resolution of its parts. That the first is the more informative of the two here is a
+judgement about what $272$ months of one noisy cell can separate, and it was fixed with
+the hypotheses (\Cref{sec:lit-framework}, \Cref{sec:data-inference}): a sign held by
+all five and a stepdown that only two survive are the same evidence read at two
+resolutions rather than a favourable and an unfavourable verdict. The magnitudes do not
+pattern by family: the pairwise
+family supplies both the largest contrast and one of the smallest, so the families
+interleave rather than separate and the five cells are closer to five readings of one
+quantity than to five replications.
+
+The gradient-boosted control behaves as \Cref{hyp:invariance} and the argument of
+\Cref{sec:meth-tree} require. Its representation contrast is $0.000$ in both cost
+regimes, and since that cell shares the panel, the labels, the folds, the seeds and the
+portfolio rules and differs only in being blind to the encoding, the neural result
+cannot be an artefact of the data handling: the first row of \Cref{tab:rep-tree-read} is
+the one returned. The linear anchors bound the reading from a third direction, and it is
+narrower than it appears. Both are invariant to a common rescaling of their inputs, so the scale channel
+reaches neither and a linear contrast between the arms isolates the shape channel alone
+(\Cref{sec:meth-linear}). On that channel the two anchors disagree, $+0.056$ for
+ordinary least squares against $-0.186$ for the elastic net, untested by design: neither
+reproduces the neural shape step and the second runs against it, which tightens the
+limit \Cref{sec:rep-controls} already places on the shape reading rather than
+corroborating the total. On the scale step the anchors are silent by construction, and
+nothing empirical is needed there; whatever that step does, it does to a fit and not to
+the features.
+
+One further reading of the same cell belongs here rather than under
+\Cref{hyp:invariance}, which concerns only the size of the tree's own contrast. Fitted
+on the identical surface and selected fold by fold where the neural cells select
+nothing, the gradient-boosted ranker still sits above every percentile cell and below
+every inverse-normal one gross at the traded decile under inverse-volatility sizing
+(\Cref{sec:rep-competitor}). The neural family is ahead of the strongest available
+comparator only in the arm this thesis argues for, and behind it in the arm the
+literature supplies by default. That is the model-class statement of the representation
+result, not a second finding. Four limits travel with it. The comparison carries no
+test; the tree is one configuration and no search was run over it; the net margin of
+$+0.052$ is not resolved at this sample length; and under equal weighting the control
+clears three of the five inverse-normal cells and the pooled margin changes sign.
+
+\paragraph{Q3. Selection or sizing?} Selection, not sizing. The representation contrast
+is positive under equal weighting at every traded fraction of \Cref{tab:weight-contrast},
+and at the headline decile it is $+0.316$ on a studentised bootstrap interval of
+$[+0.156,+0.476]$, with $p=0.0005$ from the same joint bootstrap, which that table
+reports as an interval rather than as a $p$-value. That cell is the primary endpoint
+re-struck under the second weighting rule rather than a further test
+(\Cref{sec:data-inference}), and
+an equally weighted book is a
+function of tail membership alone, so the effect cannot be an interaction with the
+inverse-volatility rule: it is a statement about which names the model selects. The
+contrast is larger under inverse-volatility sizing at every width, by $+0.054$ at the
+decile and by less elsewhere (\Cref{tab:weight-contrast}, \Cref{sec:con-weighting}),
+which is consistent with the volatility channel of \Cref{sec:rep-channels}, but the weighting axis sits in the
+exploratory tier, the intervals at the two narrowest fractions include zero under both
+schemes, and none of its \ExplWeightN{} comparisons is significant under
+Benjamini--Hochberg at $q=0.10$, so the two schemes are not separated by the evidence.
+The branch of \Cref{hyp:weighting} that would have made the finding a weaker one is
+closed by the re-struck endpoint; what the exploratory tier does not do is separate the
+two schemes from each other.
+
+\paragraph{Q4. How does tail width affect the book?} Concentration does not pay.
+Turnover rises monotonically as the fraction narrows and gross performance improves as
+the book widens over most of the range (\Cref{tab:width-gross}); the two cost regimes
+disagree only at the wide end, gross favouring \BestGrossWidth{} under
+\BestGrossWidthAgrees{} while net the two schemes agree on \BestNetWidth{}
+(\Cref{sec:con-widths}). The headline fraction is therefore the interior peak of the net
+profile once costs are charged, with the grid bracketing it on both sides rather than
+stopping at it, which is the stronger form of the claim, though the location of the
+maximum rests on the point estimates, the two contrasts bracketing the decile carrying
+$t$-ratios below $0.9$. Drawdown is the exception. On the volatility-matched basis of
+\Cref{tab:width-gross} the deepest decline of the grid is at the decile itself and the
+narrowest books are the shallowest, so at a common risk target concentration bought a
+milder worst case while costing risk-adjusted return. No test attaches to a maximum
+drawdown here, and the observation qualifies the width recommendation without displacing
+it. The width axis nonetheless remains the one the evidence separates least: of the
+\ExplWidthN{} width comparisons in the exploratory family, only \ExplWidthSig{} is
+significant under Benjamini--Hochberg at $q=0.10$. The $1\%$ column is the weakest cell
+of the gross grid under both schemes and is read as a concentration stress test rather
+than as a candidate operating point; no conclusion rests on it.
+
+\paragraph{Q5. What retains economically meaningful performance after execution?} C1 and
+C2 are supported, C3 is supported at a reduced level, and C4 is not. The scores order
+the cross-section better than chance in both arms (\Cref{tab:rep-ordering-delta}).
+Execution then removes a little over a third of what the gross book earns, the charged
+stack and the executable entry convention together (\Cref{tab:net-bridge}), a reduction
+larger than the treatment this thesis studies: all \ExplNetN{} netting comparisons are
+significant under Benjamini--Hochberg at $q=0.10$, against a representation effect of
+$+0.370$. \Cref{hyp:net} is an existence claim about the two maxima rather than a point
+prediction, and the grid bears it out on one scheme and not the other
+(\Cref{sec:con-widths}). What the evidence supports is that the two maxima can part
+company, not a measurement of how far apart they sit. C4 is where the design stops:
+\Cref{tab:capacity} traces the net ratio downwards as managed capital rises and locates
+a break-even that is modest by institutional standards, with the narrow widths
+saturating first. That degradation is what an unengineered implementation would have
+paid; \Cref{sec:concl-limits} weighs how far a desk could improve on it and what the
+answer is not allowed to change.
+
+\paragraph{Q6. What do the legs, the subperiods, and the worst drawdowns reveal?}
+The record is weakest at the end, and by a wide margin: the two blocks before 2020 are
+all but identical and the 2020s fall away from them.
+\Cref{fig:subperiods} carries that coarse split with its standard errors, and the
+finer regime partition of \Cref{tab:subperiods} places its weakest reading, gross
+and net, in the closing regime.
+
+The deepest drawdown is a family-level event and it is unresolved. Every sweep
+specification reaches its maximum drawdown in 2025, including the gradient-boosted
+control, which is invariant to the treatment, and none has recovered by the last scored
+rebalance (\Cref{tab:drawdown-episode}); the mean pairwise correlation across
+specifications during the episode is essentially its full-sample level, so the
+commonality is the family's ordinary condition rather than a correlation spike. It is a
+short-leg episode, and the obvious explanation accounts for part of it and not the
+larger part: the profitability exposure that dominates the book's factor loadings is the
+largest single attribution the factor model supplies, close to a third of the
+calendar-2025 fall but nearer a sixth of the episode itself, and what the six factors
+leave is a residual the ordering failure sits in rather than an accounted remainder
+(\Cref{sec:rob-drawdown}, \Cref{sec:rob-legs}). Coverage is not the cause either. The treatments
+studied here neither caused the episode nor protected against it. Whether the terminal
+weakness is general to cross-sectional selection or specific to these models is not
+settled: the fixed momentum rule was not the weaker book over the closing regime of
+\Cref{tab:benchmark-regime}, which removes the most comfortable reading without
+supplying an explanation.
+
+The short leg is a hedge and not a return source, and gross it earns the label: its
+standalone Sharpe ratio and its additive contribution to return are negative in every
+cell, and its correlation with the long leg runs between about $-0.87$ and $-0.91$
+(\Cref{tab:legs}), while the combined book gross outperforms the long leg alone in all
+twelve specifications. Net it does so in seven, and the split is not a wash even though
+the pooled figure is: the combined book wins every inverse-normal cell and both tree
+cells, the long leg wins exactly the five percentile cells (\Cref{sec:con-legs}). The
+diversification is real, and whether it covers its own price depends on the encoding the
+book is built on; that the leg supplying it is also the leg that produced 2025 is the
+second half of the same finding.
+
+\section{What the criteria chain shows}
+\label{sec:concl-findings}
+
+The answers above rest on the primary endpoint and its decomposition; four findings
+sit across them rather than under any single question.
+
+The criteria of \eqref{eq:criteria-chain} are not equivalent, and the shape of the
+non-equivalence is the study's most informative result. It is not that the ordering
+fails to improve. The \emph{level} of ranking skill does not move, the paired
+coefficient contrast being indistinguishable from zero at $p=0.4390$; but the
+coefficient becomes markedly steadier, its standard deviation falling by $16.0\%$ with
+all five objectives rejecting equality of variances individually, and its information
+ratio rises from $0.361$ to $0.452$
+($+0.0911$, $t=3.77$, $p=0.0005$ unadjusted and $0.0057$ after the correction applied to
+the exploratory tier it belongs to, one of only two ordering members that correction
+leaves standing and the one ordering statistic the representation itself moves). Measured the same way the portfolio is measured,
+as a mean over a standard deviation, the ordering improves by $25\%$ against the
+Sharpe ratio's $34\%$. The apparent divergence between a strong portfolio result and
+a null ranking result was largely an artefact of comparing a risk-adjusted statistic
+with a raw one.
+
+What the two steps of \eqref{eq:delta-decomp} do has the shape of a double dissociation,
+though its two halves are not equally well resolved. Rescaling the inputs steadies the
+coefficient and lowers the volatility of the book without moving either mean;
+restretching the tails at matched scale does the reverse and leaves both dispersions
+untouched, but only its return leg is firmly resolved, and the gain in membership
+accuracy at the traded fraction does not survive the exploratory correction and is
+recorded in \Cref{ch:representation} as suggestive (\Cref{tab:rep-dissociation},
+\Cref{sec:rep-channels}). Only the dispersion half is established as a dissociation.
+Tested directly, the two steps differ in what they do to the steadiness of the
+coefficient ($p<0.001$) and, marginally, to the volatility of the book ($p=0.084$); on
+the two means they are not distinguished, the gap between their return effects standing
+at $+0.27$ percentage points against a standard error of $2.03$. Measuring each absence
+against zero is not the same as separating the two steps from one another, which only
+the last row attempts. These are in any case the attribution tests of
+\Cref{sec:data-inference}, and the pattern describes where the effect went rather than
+adding a confirmed result to the ones above.
+
+One comparison resists every reconciliation, and it does not involve the treatment.
+The gradient-boosted control has the highest mean rank information coefficient of any
+cell and, at the traded decile under inverse-volatility sizing, a gross Sharpe ratio
+below every inverse-normal neural cell, because the
+dispersion of its coefficient is a percentile-arm figure: a learner invariant to the
+encoding never receives the stability the encoding confers. That is the cleanest
+instance of
+\eqref{eq:criteria-chain} the study produces, and it is the one a reader should take
+away: the criterion the applied literature selects on ranks that specification
+first, and the portfolio ranks it below seven others at that operating point.
+
+The consequence for model choice is the one this thesis is in a position to state. On
+this surface a neural ranker is worth its complexity over a gradient-boosted one under
+the inverse-normal encoding and is not worth it under the percentile encoding, so a
+study run on the field's default spacing would have reached the opposite conclusion
+about the architecture while changing nothing about the data, the folds or the
+portfolio rules. The statement is descriptive, it rests on one tree configuration, it is struck at the
+traded decile under inverse-volatility sizing and does not hold across the grid, and net
+of costs the two families are not separated; what it establishes is that a comparison
+between model classes on this kind of panel is not identified until the encoding, the
+traded fraction and the weighting rule are held fixed and stated.
+
+One juxtaposition is uncomfortable and worth stating last. Bottom-decile precision
+exceeds top-decile precision by $+0.0411$ with $t=7.55$, so the models' sharpest
+ordering skill sits in the leg that bears borrow, that contributes negative return,
+and that produced the drawdown of \Cref{sec:rob-drawdown}.
+
+\section{Implications for practice}
+\label{sec:concl-practice}
+
+\paragraph{Selection metrics.} A model selected on the rank information coefficient
+alone is selected on a criterion weighting the eight deciles never traded as heavily
+as the two that are, so the tail diagnostics of \Cref{ch:representation} belong
+beside it rather than in place of it.
+
+\paragraph{Standardise the ranks.} A centred percentile rank on $[-\tfrac12,\tfrac12]$
+has standard deviation $1/\sqrt{12}$, and at that scale the first hidden block of a
+network of this kind operates, at initialisation, within a few percent of an affine map,
+so the layer that reads the features does almost no nonlinear work there
+(\Cref{app:activation}). Dividing the
+ranks by their own standard deviation, which for a surface of ranks is one analytic
+constant with nothing estimated and nothing to leak, is worth three fifths of the
+representation contrast at the traded decile (\Cref{sec:rep-practice}). Its share of the
+gap is not constant across the grid or across stopping dates, running from roughly
+$0.25$ to $0.65$ as the terminal date moves, though its level stays positive at every
+one of them (\Cref{sec:rob-limits}), and fourteen of the hundred individual cells run
+the other way, all of them in the two listwise objectives and mostly at the narrow
+fractions (\Cref{sec:rep-practice}). The further step to an inverse-normal encoding adds
+$+0.146$ gross and $+0.119$ net with an interval covering zero, so it is the part of the
+recommendation this study cannot underwrite. A practitioner who takes one thing from
+this thesis should take the scale and treat the shape as an open question.
+
+\paragraph{The representation axis.} The mapping applied to within-date ranks is a
+modelling decision with a testable consequence and not a convention to be inherited
+unexamined, and varying it along an ordered axis instead of bundling it with other
+changes is the difference between a treatment and a confound. Reporting the interval is
+part of that: a study that says it used centred ranks without saying which interval it
+means has left its network's operating point unstated, and on this evidence that is not
+a detail.
+
+\paragraph{Comparisons between model classes.} The same point has a consequence for how
+a neural model is set against a tree (\Cref{sec:concl-findings}). A study that reports
+one model class as preferable without stating the spacing its features were mapped onto
+has not, on the evidence here, reported enough for the comparison to be reproduced, and
+the encoding belongs in the specification of such a study alongside the architecture and
+the feature set. This study's own comparison shows why the warning is not academic: the
+neural margin over the gradient-boosted control changes sign between the two weighting
+schemes, so a single quoted margin would have reported either verdict depending on a
+choice unrelated to the model class. Whether the sign moves that way on other panels is
+untested; that it moved on this one is enough to make the omission worth avoiding.
+
+\paragraph{Two weighting schemes.} Running equal weighting alongside
+inverse-volatility weighting at a common gross exposure is the only way to separate
+a claim about which stocks a model picks from a claim about how they are sized; a
+comparison conducted under a risk-based sizing rule alone cannot support the first.
+
+\paragraph{Implementation reporting.} A single net figure at a single capital base
+conceals which cost component binds and at what size the strategy saturates; the
+gross-to-net decomposition of \Cref{tab:net-bridge} and the capacity curve of
+\Cref{tab:capacity} cost one replay each once scores are frozen. The ordering of the
+components matters more than their total. The largest is the cost of crossing, on a
+book that trades a multiple of its own net asset value every year, and the second is
+the borrow charged on the short leg. Impact, the component practitioners cite first,
+ranks third of the four at base-case capital at the traded decile, above only the
+financing spread, which is a standing charge on the debit balance that no improvement
+in modelling can touch; and impact is the only one of the four that grows with the
+size of the book, already the largest of them at the narrowest fraction of the grid.
+Execution engineering is therefore not a
+downstream detail of this design but a first-order determinant of whether it
+delivers anything. One warning stands regardless of the numbers: the crossing charge
+combines the measured quoted spread with a configured 2 basis-point commission, and
+a quoted spread is a lower bound on the effective cost of crossing rather than a
+measurement of it, so the gap between the two remains an assumption about execution
+quality and not a property of the panel.
+
+\paragraph{Short exposure.} The short leg is a variance hedge rather than a return
+source (\Cref{sec:con-legs}). Borrow, at $152$ basis points a year, is therefore a fee
+paid for variance reduction and not a charge against an alpha stream, and the question a
+desk should ask is whether the reduction is worth the fee. The answer turns on the
+encoding, and \Cref{sec:con-legs} gives the split. The long leg is in any case a
+long-biased holding carrying a market beta of essentially one that a neutral mandate
+could not run. The episode of \Cref{sec:rob-drawdown} sharpens the question: the drawdown common
+to every sweep specification is a short-leg event, so the leg supplying the
+diversification is also the leg that can lose more in a year than the book earns in
+several, and neither the representation nor the objective offered protection, since the
+invariant gradient-boosted control participated on the same scale. Short-side position
+caps, borrow-aware sizing, and an explicit limit on short exposure are the obvious
+candidates; this thesis supplies the motivation for them and no evidence at all on their
+effect.
+
+\section{Limitations}
+\label{sec:concl-limits}
+
+\Cref{sec:rob-limits} states what the evidence does not establish. This section states
+the design features that constrain it, in the order in which they bind.
+
+\emph{One market and one panel.} The study covers the liquid large-capitalisation
+segment of one national equity market over one history. The liquidity screens of
+\Cref{sec:data-universe} are what make the cost model credible, and they simultaneously
+remove the segment in which many documented anomalies concentrate. The results are
+statements about the segment in which a long-short book of the size considered can
+actually be traded, and they do not transfer to the unfiltered cross-section.
+
+\emph{One walk-forward history.} All $272$ out-of-sample observations come from a single
+expanding schedule on a single panel. Adjacent Sharpe ratios cannot be treated as
+sharply distinguished population parameters at that sample size, which is why
+\Cref{sec:data-inference} reads the descriptive and exploratory tiers for direction,
+economic size, and consistency rather than for significance alone, and why a single
+favourable comparison is not presented as evidence of superiority.
+
+\emph{The headline is an ensemble quantity, and no interval prices the ensemble.} Every
+neural figure averages five seeds, and roughly half the contrast is delivered by that
+averaging: a single seed recovers $+0.192$ against the reported $+0.370$, with a standard
+deviation of $0.124$ across seeds within an objective and two of the twenty-five
+individual seeds negative (\Cref{sec:rob-seeds}, \Cref{app:seeds}). No standard error in
+this thesis carries an initialisation-noise term (\Cref{sec:data-inference}), so every
+interval above understates total uncertainty by whatever that component is worth. The
+curve has not flattened by the fifth seed and both arms gain under averaging, so the
+direction of the omission is toward understating the contrast rather than manufacturing
+it. What the design does not supply is a per-step seed dispersion, so the screen of
+\Cref{sec:rep-mechanism}, that an effect smaller than the spread across seeds is not a
+finding, is applied to the total and never to its two halves, which is the same limit the
+split reaches from a different direction below.
+
+\emph{The cross-cell return and drawdown comparisons use a look-ahead scalar.} Wherever
+returns or drawdowns are set against one another across cells they are first rescaled to
+a common $15\%$ annualised volatility, and the scalar that does it is computed on the
+full sample (\Cref{sec:rep-estimands}). Those figures are comparison devices rather than
+results anyone could have recorded, the width-grid drawdown ordering read under Q4
+included. The leg decomposition of Q6 is not among them: it is struck on the raw series,
+which is what lets its two contributions sum to the book's own return exactly. Every
+Sharpe ratio, contrast and standard error in
+this thesis is computed on the raw unscaled series and is untouched by the convention.
+
+\emph{Common conservative settings, not tuned ones.} The architecture and optimiser
+settings are standard values held fixed across every cell, so no cell is reported at
+its best attainable configuration; \Cref{sec:rob-alternatives} weighs what that
+control does and does not establish.
+
+\emph{One target encoding.} The label is presented to every neural cell on the centred
+percentile encoding, so the treatment runs through the feature channel alone. For the
+three pairwise objectives that holds by construction, two of them reading the target only
+through the direction of each comparison and the third recomputing an integer rank inside
+its own loss; for Soft-Spearman and RankCosine it does not,
+since both consume the encoded target numerically (\Cref{sec:meth-target}). Those are
+also the two objectives in which the scale step reverses sign at the narrow fractions
+(\Cref{sec:rep-practice}), so in those cells the design cannot separate a target-encoding
+interaction from a representation effect.
+
+\emph{The choice of what to study is not priced.} The three arms, the five
+objectives and the panel were set at the outset rather than selected on results,
+but no walk-forward structure prices the act of choosing them; the pre-specified
+endpoints and the fixed carry-forward and width-checking rules are what constrain
+the inference that follows (\Cref{sec:rob-alternatives}).
+
+\emph{Costs are partly measured and partly a parameterisation.}
+\Cref{sec:fric-assumptions} states which components are measured and which are
+assumed, and the per-component bridge of \Cref{tab:net-bridge} states exactly how
+much of the result rests on each.
+
+\emph{Execution is deliberately unengineered.} The realistic regime prices a plain
+set of rules. Every share crosses the quote at its full half-spread plus commission,
+each rebalance completes within one day's volume, and gross leverage sits at a fixed
+ceiling that binds at every rebalance, so the financing spread is a standing charge on
+the debit balance it fixes: about one hundred basis points a year, an eighth of the
+total drag in
+\Cref{tab:net-bridge}, and \Cref{sec:fric-assumptions} shows that a lower ceiling
+would report a higher net Sharpe ratio at every point of the range, so this rule too
+errs against the results reported here. None of these rules was chosen to minimise
+cost. A desk would
+work part of its orders passively, schedule trades against the signal's decay, and
+set leverage against its own funding terms rather than a ceiling. The impact prefactor
+is the exception: $\kappa = 0.5$ reproduces the costs \citet{frazzini2018trading}
+record at the participation rates they report, so that component is calibrated to live
+institutional execution and carries no margin of the same kind, which is what
+\Cref{sec:fric-capacity} turns on. The assumptions leaning the other way are fewer,
+and they are stated where they arise:
+borrow is charged at a liquidity proxy that misses episodic spikes, every short is
+assumed borrowable, and slower execution buys its lower charges with decay and
+tracking error that none of these figures price. On balance the net levels are a
+conservative reading of a stated stack rather than a forecast of an engineered
+implementation, and the capacity figures are conservative through the trading schedule
+alone. The conservatism attaches to the levels alone: both arms
+pay the same rules, so the representation contrast is measured under the stack
+rather than assumed away by it, and a cheaper execution would narrow the
+gross-to-net reductions reported above while leaving the effect standing.
+
+\emph{The result does not reach institutional scale.} The net figures above are struck
+at \$1 million of managed capital. Break-even arrives at \$140 million at the traded
+decile (\Cref{tab:capacity}), and at \$193 million struck at the family book's last peak
+before the episode, so C4 of \Cref{sec:fric-conclusion} is the one criterion in the chain
+the evidence does not satisfy. Break-even scales as $1/\kappa^{2}$, so a reader who
+prices impact differently can rescale it; nothing in the design moves it into the range
+an institutional mandate would require.
+
+\emph{Short-sale feasibility is assumed.} Every short position is assumed borrowable at
+the modelled rate. The universe is restricted to liquid large capitalisations partly to
+make that assumption defensible, but the panel contains no lending-market data with
+which to verify it, and episodic recall or borrow spikes are outside what can be
+measured here.
+
+\emph{Dependence across observations.} The label windows partition the sample, so
+consecutive observations do not overlap, but the return series are serially dependent
+and the specifications compared share dates, universe, and environment. The paired
+inference and the block bootstrap of \Cref{sec:data-inference} address the dependence;
+they do not create independent observations.
+
+\emph{A common failure the sample cannot explain.} Every sweep specification reaches
+its maximum drawdown in 2025 and none has recovered by the end of the sample,
+including the gradient-boosted control, which is invariant to the treatment and
+therefore cannot be failing for any reason varied here. The family shares a
+vulnerability the rest of the sample did not reveal.
+\Cref{sec:rob-drawdown} establishes that the ordering itself inverted, upstream of
+every construction choice studied here, and rejects the leading mechanical readings
+(a coverage artefact, a short squeeze and a factor rotation), while the profitability
+unwind, the one exposure that does reach the episode, is priced rather than rejected and
+accounts for a minority of it; \Cref{sec:rob-subperiods} rules out a general withdrawal of
+cross-sectional dispersion. None of this supplies a cause. No result reported above
+should be read as evidence that the
+vulnerability has been understood.
+
+\emph{One terminal date, one training budget, and a split that is sensitive to both.}
+The total contrast is close to invariant to where the sample is stopped, holding between
+$+0.367$ and $+0.467$ gross across every terminal date from March 2013 forward. Its
+division between the two steps of \eqref{eq:delta-decomp} is not: at no terminal date
+between July 2013 and March 2025 is the scale step the larger, and the lead it holds at
+the full sample is earned inside the drawdown, where the scale-matched arm fell almost
+ten points less than the percentile one (\Cref{sec:rob-limits}). The magnitudes reported
+above are therefore conditional on an ending that sits in the middle of an unrecovered
+episode, and the ordering of the two halves more so than the total. The same ordering
+fails a second time under the convergence-matched schedule of \Cref{sec:rep-controls}, where net the scale
+step gives up its whole lead and the shape step is the larger. What survives both cuts is
+the level of the first step, positive at every stopping date and in every
+width-and-weighting cell under both cost conventions; what neither supports is the rank
+of the two.
+
+\emph{The convergence-matched control may be measuring its own stopping rule.} Letting
+each cell train to its own validation optimum costs the contrast $0.080$ gross and
+$0.116$ net (\Cref{tab:controls}), and the loss is not shared between the arms. The
+percentile arm is unmoved gross, $\CmFixedPctGross$ against $\CmConvPctGross$, and
+slightly better net, $\CmFixedPctNet$ against $\CmConvPctNet$; the inverse-normal arm
+gives up $\CmFixedIntGross$ to $\CmConvIntGross$ gross and $\CmFixedIntNet$ to
+$\CmConvIntNet$ net. The whole of the shrinkage is one arm losing rather than the other
+catching up, which is what a schedule effect would not look like and a measurement
+artefact might. The suspect is the stopping statistic. Each cell stops at the epoch
+maximising the validation rank information coefficient over the full cross-section, and
+\Cref{sec:rep-ordering} establishes that this is precisely the statistic the
+representation does \emph{not} move: the mean coefficient is indistinguishable between
+the arms at $p=0.4390$, while what the encoding changes is the steadiness of the
+coefficient and the precision of the traded tails. A rule that stops on a quantity the
+treatment leaves alone has no reason to stop either arm where its traded book is best,
+and it will misplace the arm whose advantage is concentrated where the rule is not
+looking. On that reading the convergence-matched figures bound the contrast under one
+particular stopping rule rather than under free training, and the re-estimate is weaker
+evidence against the fixed-budget result than its face value suggests. It is also a
+testable claim this thesis does not test: stopping on the information ratio, or on
+tail precision, would separate the two readings, and neither was run.
+
+\emph{One benchmark is a floor and one is a comparator, and neither is a contest.} The
+momentum rule of \Cref{sec:meth-benchmark} establishes that the reported performance is
+not a momentum premium in disguise, which the momentum loading of $-0.033$ ($t=-0.30$)
+and the $-0.090$ correlation between the benchmark book and the neural composite in
+\Cref{tab:benchmark} both confirm; its level is a floor for the reasons given in
+\Cref{sec:rep-benchmark}. The gradient-boosted ranker is a genuine comparator on the
+identical surface and it is the one the neural family is measured against, but the
+comparison is descriptive by pre-specification, it rests on a single configuration that
+received no search, and its margin after costs is inside the resolution of this sample.
+What it supports is that the neural advantage over that comparator is delivered by the
+encoding and not by the architecture; what it does not support is a general preference
+between the two families.
+
+\section{Future research}
+\label{sec:concl-future}
+
+The extensions below follow from the limitations above.
+
+The most valuable is also the cheapest: extending the sample forward. The terminal
+deterioration sits at the end of the history, the least informative position for an
+event of that kind, since there is little post-event data with which to distinguish a
+regime change from an ordinary adverse stretch. Re-estimating on data that accumulates
+after it would separate the two readings that \Cref{sec:rob-subperiods} cannot.
+
+The representation axis can then be extended beyond the three points studied here. The
+design compares a uniform spacing against a normal one and separates their scale from
+their shape, but none of the three arms identifies where within the tail the effect is
+generated. A family of transforms indexed by a continuous tail-emphasis parameter, of
+which the arms studied here are interior points, would convert the contrast into a
+response curve and locate the mechanism more precisely than a difference can.
+
+The scale channel supports a sharper test than that, and a cheap one. The account
+\Cref{sec:meth-2x2} gives, and \Cref{app:activation} measures, makes two predictions
+the present design does not test. Re-running the arms under a
+positively homogeneous activation, for which the normalisation absorbs a rescaling up to
+the first-layer bias, should collapse the scale step while leaving the shape step
+standing. Re-running them with the normalisation moved ahead of the activation should do
+the same. Either one costs a single sweep, neither touches the panel or the portfolio
+rules, and a result in either direction is informative: a scale step that survives both
+would mean the account in \Cref{sec:meth-2x2} is wrong, and one that disappears under
+both would establish that the field's default encoding is mis-scaled for this class of
+network rather than mis-shaped, which is a more useful thing to be able to tell a
+practitioner than the contrast on its own.
+
+Cost-aware estimation is the natural sequel to \Cref{ch:frictions}, none of the models
+here having been given the opportunity to prefer a cheaper ordering
+(\Cref{sec:fric-replay}). Two routes are open and they are not the same thing. The loss can
+carry a turnover penalty, which acts on how much the book churns without altering what
+it finds attractive; or the label of \eqref{eq:label} can be struck net, charging each
+name the spread and, on the short side, the borrow it would incur, which changes the
+ordering itself by demoting names that are expensive to hold rather than merely
+expensive to reach. The second is the more direct expression of the goal and the more
+awkward to specify, since only part of the stack is a property of a name: spread and
+borrow attach to the security, while impact depends on participation and turnover on the
+transition between two books, neither of which is defined for a single forward return.
+Whether either route recovers the performance that execution removes is a question this
+design poses and does not answer.
+
+Execution modelling is its counterpart, and on the evidence of \Cref{sec:concl-practice}
+the larger of the two prizes. Cost-aware estimation asks the model to want a cheaper
+book; execution modelling asks what the same book would actually cost to trade. The
+present cost stack prices a deliberately plain execution: every share crosses a quote
+at the rebalance close, with no passive fill and no scheduling against the signal's
+decay (\Cref{sec:meth-costs}). That is conservative in what it forgoes and optimistic
+in what it charges, since the quoted half-spread it applies is itself a lower bound on
+the effective spread (\Cref{sec:fric-assumptions}), so the net figures are a mid-range
+estimate rather than a bound in either direction.
+Execution is also the one layer of the problem with a mature learning literature of its
+own, reaching back to the reinforcement-learning order-placement policies of
+\citet{nevmyvaka2006reinforcement}; that machinery optimises the trading of a given
+book and is deliberately outside the scope of this design. A
+replay in which the crossing charge is a function of participation, urgency and order
+type rather than a constant would not change a single fitted model, since the scores are
+frozen, and it would establish how much of the drag attributed to spread is a property
+of the strategy rather than of the execution assumed for it.
+
+Borrow can be measured instead of proxied. The current specification keys borrow on
+liquidity, which captures the direction of scarcity but not its episodic behaviour, and
+episodic behaviour is what matters for a crowded short book during a drawdown.
+
+The commonality documented in \Cref{sec:rob-drawdown} raises the last and least
+tractable question. Specifications that differ in loss, in representation, and in
+fitted scores may nonetheless hold overlapping books and fail together, so
+diversification across ranking objectives may be worth considerably less than the
+count of objectives suggests, and the overlap plausibly does not stop at the
+boundary of this study, since the characteristic surface used above is the public
+one, assembled from definitions the literature has standardised
+\citep{green2017characteristics,gu2020empirical}. Crowding of that kind is invisible
+to every diagnostic in this thesis and would present exactly as
+\Cref{sec:rob-drawdown} documents. Testing it needs data
+this study does not have; reducing the exposure needs a feature surface that is not
+the standard one, and an extension built on such a surface would separate
+compensation for a priced risk from queue position in a trade that many others hold.
+
+The architecture is the least explored axis. Every cell applies one fitted function
+to every date, so a single ordering must serve environments as different as the 2008
+dislocation and the terminal concentration regime, across which
+\Cref{sec:rob-subperiods} shows performance differing by more than any treatment
+studied here. A mixture-of-experts formulation is the natural response inside the
+learning-to-rank framework: several ranking experts fitted on the same surface,
+combined by a gate that routes on observable market state. Whether
+regime-conditional routing recovers any of the terminal deterioration, or merely
+relabels it once the regime is already visible, is what such a design would settle.

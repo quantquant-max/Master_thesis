@@ -1,0 +1,15 @@
+{
+  "run_name": "bench_mom_12_1",
+  "kind": "benchmark_momentum_12_1",
+  "formation_days": 252,
+  "skip_days": 21,
+  "date_source_run": "repr_mlp_ranknet__x_int",
+  "n_rebalances": 272,
+  "resolved_config": {
+    "paths": {
+      "data_source": "crsp_parquet",
+      "data_file": "C:\\Users\\Acer\\Desktop\\LMom-Thesis\\..\\Data\\crsp_daily_delistings_unprocessed.parquet"
+    }
+  },
+  "note": "fixed rule; no training. Evaluation surface is produced by scripts/replay_evaluation.py through the identical pipeline."
+}

@@ -1,0 +1,384 @@
+% =============================================================================
+\chapter{Literature Review and Conceptual Framework}
+\label{ch:literature}
+% =============================================================================
+
+This chapter reviews the five literatures on which the empirical design draws and
+converts them into testable hypotheses. The coverage extends to what bears on the
+comparisons of Parts II and III, not to a survey of cross-sectional asset pricing.
+
+\section{Cross-sectional prediction and the ranking view}
+\label{sec:lit-prediction}
+
+The characteristic-based literature has established that a large number of firm-level
+variables carry information about the cross-section of subsequent returns and that
+much of that information is shared: \citet{green2017characteristics} count the
+independent signals among dozens of published characteristics,
+\citet{freyberger2020dissecting} select nonparametrically which of them add
+incremental information, and \citet{kozak2020shrinking} and \citet{feng2020taming}
+discipline the resulting factor zoo through shrinkage and through a formal test of
+each candidate's marginal contribution, so the zoo requires selection, not
+accumulation. Machine-learning
+methods improved on linear benchmarks in this setting mainly by accommodating
+nonlinearity and interaction, at two levels. At the level of the prediction function,
+trees and feed-forward networks fit the conditional mean of returns on characteristics
+directly \citep{gu2020empirical}. At the level of the conditional factor model,
+\citet{kelly2019characteristics} instrument time-varying loadings with characteristics
+but keep the map from characteristics to loadings linear. The later work relaxes that
+map: \citet{gu2021autoencoder} learn the loadings from characteristics through an
+autoencoder, and \citet{chen2024deep} estimate a stochastic discount factor under a
+no-arbitrage criterion, with the test assets that identify it constructed adversarially
+and the conditioning states extracted from macroeconomic series.
+\citet{kelly2023financial} survey the field. What that record does not settle is which
+of the flexible families is preferable.
+Gradient-boosted trees and shallow networks are usually found close to one another on
+panels of this kind \citep{gu2020empirical}, and the same is reported for tabular
+problems generally \citep{gorishniy2021revisiting}. \Cref{sec:rep-competitor} locates a
+preprocessing choice that reverses the gross ordering of the two families on a common
+surface, a reason to fix and state the encoding before any comparison between model
+classes is read.
+
+The statistical gain is nevertheless modest on the metric usually reported: monthly
+out-of-sample $R^2$ values are typically a fraction of one percent
+even for the strongest specifications \citep{gu2020empirical}, which is a natural
+consequence of the low signal-to-noise ratio in individual stock returns rather than a
+defect of any particular estimator. \citet{kelly2024virtue} qualify that reading along
+a dimension this study holds fixed, showing that heavily parameterised models can keep
+improving portfolio-relevant performance past the point of interpolation; the common
+ground is that $R^2$ is a poor guide to economic value
+and that a specification should be judged on the criterion the portfolio actually pays
+for.
+
+A parallel literature qualifies these results. \citet{mclean2016does} document that
+published predictors decay once they are known, \citet{harvey2016and} argue on
+multiple-testing grounds that many published findings are likely false, and
+\citet{hou2020replicating} find that a large share of the published cross-section
+fails to replicate under uniform protocols, although
+\citet{jensen2023replication} argue on Bayesian grounds that the failure rate is
+substantially lower once multiple testing is handled hierarchically instead of
+factor by factor. Either way the evidentiary bar for a new claim is high, and the
+response is the pre-specified protocol of \Cref{sec:data-inference}.
+
+Two features of that record motivate the ranking view. First, if the level of a
+forecast is estimated poorly but its relative position is estimated less poorly, then
+an estimator trained to minimise squared error is optimising a criterion that is
+harder than the one the portfolio actually needs. Second, the standard evaluation
+metric already reflects this: signals are commonly judged by the rank information
+coefficient, the Spearman correlation \citep{spearman1904proof} between predicted and
+realised orderings \citep{grinold2000active, coqueret2020machine}.
+
+A small but growing literature acts on that observation. \citet{poh2021building} show
+that treating strategy construction as a ranking problem, rather than as prediction
+followed by sorting, improves realised risk-adjusted performance.
+\citet{lin2026empirical} extend the comparison to the standard empirical
+asset-pricing setting and report that ranking objectives deliver higher Sharpe ratios
+and shallower drawdowns than forecast-and-sort alternatives, and
+\citet{lin2026lambdarankic} derive the objective that this thesis carries into its
+neural setting. Adjacent work reaches the portfolio through a different route,
+optimising the trading objective directly instead of scoring and then sorting:
+\citet{guijarro2025deep} learn statistical-arbitrage signals end to end, and
+\citet{simon2025deep} parameterise the portfolio policy itself. Ranking sits between
+pointwise prediction and end-to-end policy learning: it aligns the training criterion
+with the cross-sectional
+ordering that a fractile book consumes, while retaining a score vector that can be
+frozen and replayed under alternative construction and execution rules. The present
+design requires that second property.
+
+\section{Learning to rank}
+\label{sec:lit-ltr}
+
+Learning to rank originates in information retrieval, where the relevant metrics are
+position-discounted, an asymmetry normalised discounted cumulative gain formalises
+\citep{jarvelin2002cumulated}. Methods are conventionally grouped by the granularity
+of the loss \citep{liu2009learning}: pointwise, where items are scored independently;
+pairwise, where inverted pairs are penalised; and listwise, where the loss is defined
+over the entire ordering at once.
+
+\subsection{Pairwise objectives}
+
+RankNet introduced the pairwise logistic formulation that underlies most of the
+family \citep{burges2005learning}. For an ordered pair $(i,j)$ the modelled
+probability that $i$ outranks $j$ is a logistic function of the score gap, and the
+cross-entropy against the true preference produces a gradient that depends only on
+that gap. Every pair enters the sum with the same weight, which makes RankNet closely
+related to Kendall's $\tau$ and, for that reason, a reasonable if imperfect proxy for a
+symmetric rank criterion. LambdaRank modifies it by scaling each pairwise gradient by the change in the
+evaluation metric that would follow from swapping the two items
+\citep{burges2006learning, burges2010ranknet}. The construction is heuristic in
+origin, but \citet{wang2018lambdaloss} show that it can be interpreted as bound
+optimisation of a proper likelihood, which is what makes the choice of metric inside
+the swap weight analytically meaningful. When the metric is normalised discounted
+cumulative gain, the resulting weight decays with rank position and concentrates
+gradient at the top of the list. That suits retrieval, and only partly suits a
+long-short book that trades both ends of the distribution.
+
+\citet{lin2026lambdarankic} address this misalignment directly by deriving the change
+in rank information coefficient produced by swapping two items and using it as the
+LambdaRank weight. The resulting weight is proportional to the product of the
+predicted and realised rank separations, so it grows with distance rather than
+decaying with position, and it distributes learning effort across the whole
+cross-section. They show that the resulting objective upper-bounds $1-\RankIC$ and
+implement it as a custom objective inside gradient-boosted trees
+\citep{chen2016xgboost}. A margin or hinge formulation offers a third pairwise
+variant, penalising a pair only until it is correctly ordered by a fixed margin and
+then withdrawing gradient from it; \eqref{eq:hinge} states the form carried into the
+empirical design. These constructions differ in the weight a pair carries and in the
+surrogate applied to its score gap, and not in the pairwise reduction itself, which
+predates all of them:
+\citet{freund2003efficient} combine pairwise preferences by boosting an exponential
+loss over inverted pairs.
+
+\subsection{Listwise objectives}
+
+Listwise losses evaluate an entire permutation, not a set of pairs drawn from it.
+Soft ranking makes the rank operator itself differentiable and optimises a smoothed
+version of the evaluation metric directly \citep{blondel2020fast}, the listwise
+construction most closely aligned with a symmetric rank criterion; in the variant
+used here the hard rank is replaced by a sum of sigmoids of pairwise score
+differences, yielding a differentiable approximation to Spearman correlation
+\citep{qin2010general}. RankCosine instead
+treats the score and target vectors as directions and penalises the angle between
+them \citep{qin2008query}, which makes the loss scale-invariant in the scores while
+remaining sensitive to their relative magnitudes; \eqref{eq:rankcosine} states it.
+These two are the listwise objectives carried into the empirical design.
+
+For the present study the practical distinction is that pairwise objectives are
+estimated on a sampled subset of pairs, because the full pair set grows with the
+square of the cross-section, whereas listwise objectives consume the entire
+cross-section at each date. The five objectives compared here are therefore best read
+as practical ranking procedures on a common surface rather than as five losses
+running under one identical estimator, a point made explicit in
+\Cref{sec:meth-losses}.
+
+\section{Cross-sectional feature representation}
+\label{sec:lit-representation}
+
+Cross-sectional rank normalisation is close to universal in the characteristic-based
+literature. Mapping each characteristic to its within-date rank removes the influence
+of outliers, makes variables with different units comparable, and neutralises
+time-varying dispersion, which is why it appears in work as otherwise different as
+\citet{kelly2019characteristics} and \citet{freyberger2020dissecting}. What is far
+less standardised, and what is almost never justified, is the choice of scale onto
+which those ranks are mapped. \citet{kelly2019characteristics} divide each stock's rank
+by the number of names with the characteristic present and subtract one half, mapping it
+into $[-\tfrac12,\tfrac12]$. The machine-learning asset-pricing literature that follows
+inherits the linear form of that mapping but not its interval:
+\citet{gu2020empirical} and \citet{gu2021autoencoder} map the same ranks into
+$[-1,1]$. The first arm of the representation axis below is therefore not an arbitrary
+comparator but the field's default spacing, and the question is whether the default is
+the right one for a model whose traded positions come from the tails.
+
+The two intervals in use are not interchangeable, and the difference between them is of
+the kind this thesis measures. A rank on $[-\tfrac12,\tfrac12]$ has standard deviation
+$1/\sqrt{12} \approx 0.289$ and one on $[-1,1]$ has $2/\sqrt{12} \approx 0.577$, so a
+study reporting only that it used centred ranks has not said enough to place its network
+at a known operating point; the curve in \Cref{app:activation} is steep across the range
+the two conventions span, and the wider of them sits roughly half way to unit scale.
+Neither is standardised. That the field's convention is a choice of \emph{scale} as much
+as of shape is what makes the decomposition of
+\Cref{sec:rep-estimands} worth striking.
+
+Two mappings are natural. The centred percentile places the $i$-th of $n$ names at
+$r_i/(n+1) - 1/2$, so that the cross-section is uniform on an interval. The
+inverse-normal or normal-score transform places it at
+$\Phi^{-1}\!\left(r_i/(n+1)\right)$, so that the cross-section is approximately
+standard normal. Both are strictly increasing functions of the same rank, so they
+carry identical ordinal information and any rank-based population criterion is
+indifferent between them; \Cref{sec:meth-representation} states them formally.
+
+The indifference does not extend to estimation. For a model that partitions the
+feature space by thresholds, such as a regression tree, a strictly monotone transform
+maps every candidate split to a corresponding split and leaves the fitted
+partition unchanged. For a model that forms weighted sums and passes them through
+smooth nonlinearities, the spacing of the inputs enters the geometry of the loss
+surface, which is the classical argument for normalising network inputs
+\citep{lecun2012efficient} and part of the motivation
+for normalisation layers \citep{ioffe2015batch}. Normalisation layers weaken this
+channel without closing it, and where they sit decides how much of it they close. The
+architecture used here carries layer normalisation at every hidden block, but the
+normalisation follows the activation rather than the linear map, and the activation is
+not positively homogeneous, so a rescaling of the inputs is transformed before it is
+normalised and cannot be normalised away. \Cref{sec:meth-2x2} states the routes that
+survive and \Cref{app:activation} measures the one that carries them. On
+tabular data, well-tuned simple baselines remain competitive with specialised
+architectures and there is still no universally superior solution
+\citep{gorishniy2021revisiting}, a further reason
+to treat input representation as a first-order modelling decision.
+
+The same estimation argument, however, cuts both ways. The two encodings differ not
+only in the shape of their spacing but in the overall size of the numbers they
+produce, since the normal score carries $\sqrt{12}$ times the cross-sectional standard
+deviation of the centred percentile, and for an adaptive optimiser under a finite
+training budget input magnitude alone can move the fitted model. A contrast between the
+two encodings therefore bundles a claim about tail spacing with a claim about
+optimisation scale, and the two must be separated before
+either can be asserted; that separation is what the third arm of this design
+delivers, an encoding with the uniform shape at the normal scale.
+
+\section{From scores to portfolios}
+\label{sec:lit-portfolios}
+
+A fractile sort is the standard selection rule: names are ordered and the extreme
+fractions are traded, so the ordering within the selected set is irrelevant to an
+equally weighted book: only membership matters. That observation has a direct
+consequence for evaluation. Position-discounted metrics such as normalised
+discounted cumulative gain reward placing the best names earliest within the traded
+tail, which is not what an equally weighted decile portfolio pays for; membership
+accuracy at the traded fraction, and the realised returns of the selected names, are
+more closely aligned with the economics of the book.
+
+Risk management enters through sizing. Equal weighting is the natural neutral
+benchmark, with a strong record relative to optimised alternatives once estimation
+error is taken seriously \citep{demiguel2009optimal}. Inverse-volatility sizing
+conditions position size on an estimate of risk and is closely related to the
+volatility-managed strategies studied by \citet{moreira2017volatility} and to the
+volatility scaling that \citet{barroso2015momentum} apply to momentum. Because such
+scaling improves risk-adjusted performance for reasons unrelated to signal quality, a
+model comparison conducted only under inverse-volatility weighting cannot separate
+better selection from a favourable interaction with the sizing rule; running both
+schemes at a common gross exposure is what makes that separation possible.
+
+Narrowing the traded fraction raises the average signal strength of the selected
+names if the model is informative, but it also increases idiosyncratic risk and
+turnover and reduces the diversification of estimation error, so the fraction that is
+best gross need not be the fraction that is best net. And the two legs of the
+resulting book need not behave alike: short positions in a market with a positive
+unconditional drift face a headwind, momentum-style strategies suffer severe and
+asymmetric drawdowns during rebounds \citep{daniel2016momentum}, and a combined
+figure cannot be interpreted without the legs behind it.
+
+\section{Trading frictions and implementability}
+\label{sec:lit-frictions}
+
+The gap between a paper portfolio and a traded one has been measured repeatedly.
+\citet{korajczyk2004momentum} show that momentum strategies exhaust capacity at
+economically relevant fund sizes. Trading costs materially reduce, and in many cases
+eliminate, the profitability of documented anomalies \citep{novymarx2016taxonomy},
+while the live-trading evidence of \citet{frazzini2018trading} places realised costs
+for a large manager below several academic estimates, which sharpens rather than
+resolves the calibration question. Optimal combinations of characteristics change
+once costs are included \citep{demiguel2020transaction}, and model comparison itself
+is cost-dependent \citep{detzel2023model}. \citet{chen2023zeroing} put the level of
+what survives at a few basis points a month once effective spreads, post-publication
+decay and the modern trading regime are charged together, and attribute some two-fifths
+of the gross anomaly return to costs alone. \citet{jensen2026implementable} take the
+argument to the frontier itself: a cost-aware objective selects different characteristics
+from a return-forecasting one, so implementability reorders the opportunity set.
+
+The point applies with particular force to machine-learning signals.
+\citet{avramov2023machine} show that the profitability of ML-based strategies is
+concentrated in exactly the names where implementation is hardest, namely small,
+illiquid, distressed, and high-limits-to-arbitrage stocks, and that performance
+deteriorates markedly once such names are excluded or realistic constraints are
+imposed. That finding motivates two design commitments. The universe is restricted
+ex ante to large, liquid names, where the cost model is credible and the result
+cannot be an artefact of microcap exposure (\Cref{sec:data-universe}), and every
+comparison is reported gross and net side by side, so that any reordering induced by
+implementation is visible.
+
+The cost stack used here follows the standard decomposition into spread and
+commission, market impact, stock-loan fees, and financing, with a square-root impact
+term on the metaorder evidence of \citet{toth2011anomalous} and
+\citet{bouchaud2018trades}, whose exponent \citet{sato2025strict} confirm stock by
+stock. The trade-off between that cost and the timing risk of executing more slowly is
+the subject of \citet{almgren2001optimal}, and this thesis optimises neither. Liquidity is
+itself priced in the cross-section \citep{amihud2002illiquidity}. Two evaluation
+choices follow. Execution timing must be stated explicitly, since a strategy cannot
+trade at the close its signal is formed on, and costs must be reported component by
+component, since the components scale differently with book size, turnover, and
+concentration.
+
+\section{Conceptual framework and hypotheses}
+\label{sec:lit-framework}
+
+The literatures above imply a hierarchy of criteria that are frequently conflated. For
+a fractile long-short strategy, they are related but not equivalent:
+%
+\begin{equation}
+\begin{aligned}
+        &\ \text{rank correlation over the full cross-section} \\
+\neq\ \ &\ \text{membership accuracy at the traded fraction} \\
+\neq\ \ &\ \text{gross portfolio performance after sizing} \\
+\neq\ \ &\ \text{net performance after frictions.}
+\end{aligned}
+\label{eq:criteria-chain}
+\end{equation}
+%
+Each inequality in \eqref{eq:criteria-chain} corresponds to a stage of
+\Cref{fig:pipeline}, and each is a place where a comparison between two
+specifications can change.
+
+Five hypotheses follow, answering the first, second, third and fifth questions of
+\Cref{sec:intro-questions}. The width question is descriptive in what it asks of the
+grid; its closing clause, whether the preferred width depends on the weighting
+scheme, is answered descriptively from the grid in \Cref{sec:con-widths} and carries
+no hypothesis of its own. The diagnostic question
+carries no hypothesis.
+
+\begin{hypothesis}[Representation]
+\label{hyp:representation}
+Holding the training target, the feature set, the architecture, the folds, the seeds,
+and the portfolio rules fixed, the numerical mapping applied to within-date feature
+ranks affects the gross long-short Sharpe ratio, and the inverse-normal mapping, which
+separates the extremes, outperforms the centred percentile mapping, which compresses
+them. \emph{Primary tier for the pooled contrast; secondary tier for the five
+per-objective contrasts.}
+\end{hypothesis}
+
+\begin{hypothesis}[Objective robustness]
+\label{hyp:robustness}
+If \Cref{hyp:representation} reflects a property of the representation rather than of
+one specification, the sign of the effect is stable across the pairwise and listwise
+ranking families. \emph{Secondary tier, under the Romano--Wolf stepdown over the five
+objectives.}
+\end{hypothesis}
+
+\begin{hypothesis}[Model-class invariance]
+\label{hyp:invariance}
+By the threshold-invariance argument of \Cref{sec:lit-representation}, the
+gradient-boosted ranker's measured representation effect should be small relative to
+that of the neural rankers, since histogram binning can produce only small departures
+from exact invariance; a contrast comparable in size to the neural one would count
+against the invariance argument itself rather than be absorbed by it.
+\emph{No tier: the cell belongs to no inference family, and is read against the
+pre-specified mapping of \Cref{tab:rep-tree-read} instead.}
+\end{hypothesis}
+
+\begin{hypothesis}[Selection versus sizing]
+\label{hyp:weighting}
+If the representation effect operates through improved membership of the traded
+tails, it is present under equal weighting. If it is present only under
+inverse-volatility sizing, it is better read as an interaction with the
+weighting rule than as selection. \emph{The equal-weighting branch is settled by the
+primary endpoint re-struck under equal weighting, which carries no family of its own
+(\Cref{sec:data-inference}); the comparison between the two schemes is exploratory tier,
+Benjamini--Hochberg at $q=0.10$.}
+\end{hypothesis}
+
+Gross differences between specifications need not survive execution. That is the setting
+the last hypothesis is posed in rather than a claim it tests: how much execution removes
+is measured by the gross-against-net comparisons of the exploratory family, and whether
+any particular contrast survives is a question for the tier that contrast belongs to.
+
+\begin{hypothesis}[Implementability]
+\label{hyp:net}
+The width and weighting combination that maximises gross risk-adjusted performance is
+not necessarily the one that maximises net performance, because turnover and
+concentration enter the cost stack nonlinearly. \emph{Exploratory tier,
+Benjamini--Hochberg at $q=0.10$.}
+\end{hypothesis}
+
+\Cref{hyp:representation} through \Cref{hyp:net} are directional statements about
+economically meaningful magnitudes rather than sharp point predictions; the tests of
+Part II are two-sided throughout, so the direction is read from the sign of the
+estimate rather than built into the test, and the reported $p$-values are
+conservative for the directional claim. The tier note appended to each hypothesis states
+where its constituent contrasts sit in the multiplicity structure of
+\Cref{sec:data-inference} and how they are adjusted and reported; it does not by itself
+fix what counts as support for the directional statement above it.
+\Cref{sec:data-inference} defines the tiers
+named above, fixes the primary endpoint, and sets the multiplicity correction applied
+within each. The pre-specification is a discipline internal to the study, fixed
+before the definitive estimation run rather than lodged in an external registry; the
+specifications it fixes are not the survivors of a prior search, and
+\Cref{sec:rob-alternatives} sets out the limits of that discipline.

@@ -1,0 +1,65 @@
+\begin{table}[p]
+\centering
+\caption[Where each arm sits on the activation curve]{\textbf{The first block's departure from an affine map, by input scale and by representation arm.} Computed at initialisation on a tie-free cross-section of \num{1000} names and \num{144} columns, at the architecture of \Cref{tab:optimisation}, with no fitted model and no returns involved. The statistic is the share of a hidden unit's post-activation variance that the best affine function of its own pre-activation leaves unexplained, averaged over every fourth unit of the block: zero when the block is an affine map. Only the first block reads the encoding itself; every later block reads a normalised output and therefore sits at the same scale in all three arms, which is what confines the channel to one layer. Panel C reports how much of a common rescaling survives the whole block, once the normalisation has acted, under the configured activation and under a positively homogeneous one. Panel A is evaluated at target input scales, two of which ($0.289$ and $0.577$) are the centred-rank conventions of \Cref{sec:lit-representation}; Panel B reports the scale each arm realises on the simulated cross-section, which differs from the target by at most $0.006$. Panel D backpropagates a LambdaRankIC loss through the initialised network and takes one optimiser step, so that the gradient reaching the first layer, the movement it actually produces, and the decoupled weight-decay pull can be read against one another.}
+\label{tab:app-activation}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\makebox[\textwidth][l]{%
+\begin{tabular}{@{}rrr@{}}
+\toprule
+\multicolumn{3}{@{}l}{\textbf{Panel A. Departure from affinity against input scale}} \\
+\addlinespace[0.2em]
+\textbf{Input s.d.} & \textbf{Pre-activation s.d.} & \textbf{Departure} \\
+\midrule
+0.100 & 0.057 & 0.4\% \\
+0.289 & 0.166 & 3.2\% \\
+0.500 & 0.287 & 8.2\% \\
+0.577 & 0.332 & 10.2\% \\
+1.000 & 0.575 & 19.7\% \\
+1.732 & 0.996 & 27.6\% \\
+3.000 & 1.725 & 29.8\% \\
+6.000 & 3.449 & 28.4\% \\
+\bottomrule
+\end{tabular}}
+\vspace{0.8em}
+\makebox[\textwidth][l]{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\multicolumn{7}{@{}l}{\textbf{Panel B. The three arms, block by block}} \\
+\addlinespace[0.2em]
+& & & \multicolumn{4}{c}{\textbf{Departure, by hidden block}} \\
+\cmidrule(lr){4-7}
+\textbf{Arm} & \textbf{Input s.d.} & \textbf{Block-1 pre-act.\ s.d.} & 1 & 2 & 3 & 4 \\
+\midrule
+Percentile & 0.288 & 0.166 & 3.2\% & 18.6\% & 17.5\% & 20.4\% \\
+Scale-matched & 0.999 & 0.574 & 19.7\% & 19.5\% & 18.2\% & 19.9\% \\
+Inverse-normal & 0.994 & 0.571 & 19.6\% & 19.3\% & 18.2\% & 19.7\% \\
+\bottomrule
+\end{tabular}}
+\vspace{0.8em}
+\makebox[\textwidth][l]{%
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\multicolumn{3}{@{}l}{\textbf{Panel C. Percentile against scale-matched, after the first block}} \\
+\addlinespace[0.2em]
+\textbf{Activation} & \textbf{Max abs.\ difference} & \textbf{Correlation} \\
+\midrule
+GELU (configured) & 1.999 & 0.9412 \\
+ReLU (positively homogeneous) & 0.980 & 0.9718 \\
+\bottomrule
+\end{tabular}}
+\vspace{0.8em}
+\makebox[\textwidth][l]{%
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\multicolumn{4}{@{}l}{\textbf{Panel D. The step-size route, on the first-layer weights}} \\
+\addlinespace[0.2em]
+\textbf{Arm} & \textbf{$\lVert \nabla_{W_1} \rVert$} & \textbf{Realised AdamW step} & \textbf{Decay pull} \\
+\midrule
+Percentile & 643.6 & 0.19200 & $4.61\times 10^{-6}$ \\
+Scale-matched & 660.3 & 0.19200 & $4.61\times 10^{-6}$ \\
+\addlinespace
+Ratio, scale-matched to percentile & 1.026 & 1.000 & 1.000 \\
+\bottomrule
+\end{tabular}}
+\end{table}

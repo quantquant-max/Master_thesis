@@ -1,0 +1,35 @@
+\begin{table}[!htbp]
+\centering
+\caption[Decomposition of the representation contrast]{Panel A splits the total contrast into its two steps through the scale-matched arm, which carries the percentile shape at inverse-normal scale and is abbreviated s.m. in the step labels. $\Delta^{\text{scale}}$ changes input magnitude alone, $\Delta^{\text{shape}}$ their spacing at matched magnitude, and the two sum to $\Delta^{\text{repr}}$ by construction, so the third row is an arithmetic check rather than a third estimate. Panel B re-estimates every step with each cell trained to its own validation optimum under the one-SE rule, beside the fixed-budget figure, so the question it answers is whether the budget determines how the total divides between the two steps and not merely whether the total survives. Standard errors are Ledoit--Wolf HAC; pooled rows carry studentised bootstrap intervals. Both panels are unadjusted: they partition or re-estimate a quantity already tested.}
+\label{tab:controls}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\multicolumn{6}{@{}l}{\textbf{Panel A: the two steps (pooled over the five objectives)}} \\
+\midrule
+\textbf{Step} & \textbf{Regime} & \textbf{$\Delta$SR} & \textbf{SE} & \textbf{95\% CI} & \textbf{$p$} \\
+\midrule
+$\Delta^{\text{scale}}$ (pct $\to$ s.m.) & gross & $+0.224$ & $0.097$ & $[+0.040,\,+0.409]$ & 0.020 \\
+ & net & $+0.188$ & $0.093$ & $[+0.004,\,+0.373]$ & 0.045 \\
+$\Delta^{\text{shape}}$ (s.m.\ $\to$ int) & gross & $+0.146$ & $0.070$ & $[-0.009,\,+0.301]$ & 0.065 \\
+ & net & $+0.119$ & $0.062$ & $[-0.013,\,+0.251]$ & 0.075 \\
+\addlinespace
+$\Delta^{\text{repr}}$ (sum) & gross & $\mathbf{+0.370}$ & $0.083$ & $[+0.216,\,+0.523]$ & 0.000 \\
+ & net & $\mathbf{+0.307}$ & $0.078$ & $[+0.158,\,+0.457]$ & 0.000 \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Panel B: each step by training schedule (pooled over five objectives)}} \\
+\midrule
+\textbf{Step} & \textbf{Regime} & \textbf{$\Delta$SR fixed} & \textbf{$\Delta$SR conv.-matched} & \textbf{95\% CI} & \textbf{$p$} \\
+\midrule
+$\Delta^{\text{repr}}$ & gross & $+0.370$ & $+0.290$ & $[-0.009,\,+0.590]$ & 0.058 \\
+ & net & $+0.307$ & $+0.191$ & $[-0.068,\,+0.449]$ & 0.145 \\
+$\Delta^{\text{scale}}$ & gross & $+0.224$ & $+0.176$ & $[-0.032,\,+0.383]$ & 0.091 \\
+ & net & $+0.188$ & $+0.077$ & $[-0.115,\,+0.270]$ & 0.426 \\
+$\Delta^{\text{shape}}$ & gross & $+0.146$ & $+0.115$ & $[-0.043,\,+0.272]$ & 0.152 \\
+ & net & $+0.119$ & $+0.113$ & $[-0.020,\,+0.246]$ & 0.095 \\
+\bottomrule
+\end{tabular}
+\vspace{0.3em}
+\parbox{\textwidth}{\footnotesize Retained, gross: $\Delta^{\text{repr}}$ 78\%, $\Delta^{\text{scale}}$ 78\%, $\Delta^{\text{shape}}$ 79\%. Descriptive: a ratio of two estimates, with no standard error of its own.}
+\end{table}

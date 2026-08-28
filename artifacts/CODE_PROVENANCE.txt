@@ -1,0 +1,48 @@
+# Code provenance of the stored cells
+#
+# Each cell records the digest of the pipeline modules it ran under.
+# This file states, for the code shipping in this package, whether that
+# digest still matches. Comments and docstrings are excluded from the
+# digest, so only a change of program is reported.
+#
+cells_matching_shipped_code 0
+cells_predating_shipped_code 0
+cells_without_a_code_digest 37
+
+no-digest bench_mom_12_1
+no-digest cm_mlp_lambdarankic__x_int
+no-digest cm_mlp_lambdarankic__x_pct
+no-digest cm_mlp_lambdarankic__x_pct_scaled
+no-digest cm_mlp_margin__x_int
+no-digest cm_mlp_margin__x_pct
+no-digest cm_mlp_margin__x_pct_scaled
+no-digest cm_mlp_rankcosine__x_int
+no-digest cm_mlp_rankcosine__x_pct
+no-digest cm_mlp_rankcosine__x_pct_scaled
+no-digest cm_mlp_ranknet__x_int
+no-digest cm_mlp_ranknet__x_pct
+no-digest cm_mlp_ranknet__x_pct_scaled
+no-digest cm_mlp_soft_spearman__x_int
+no-digest cm_mlp_soft_spearman__x_pct
+no-digest cm_mlp_soft_spearman__x_pct_scaled
+no-digest repr_lin_enet__x_int
+no-digest repr_lin_enet__x_pct
+no-digest repr_lin_ols__x_int
+no-digest repr_lin_ols__x_pct
+no-digest repr_mlp_lambdarankic__x_int
+no-digest repr_mlp_lambdarankic__x_pct
+no-digest repr_mlp_lambdarankic__x_pct_scaled
+no-digest repr_mlp_margin__x_int
+no-digest repr_mlp_margin__x_pct
+no-digest repr_mlp_margin__x_pct_scaled
+no-digest repr_mlp_rankcosine__x_int
+no-digest repr_mlp_rankcosine__x_pct
+no-digest repr_mlp_rankcosine__x_pct_scaled
+no-digest repr_mlp_ranknet__x_int
+no-digest repr_mlp_ranknet__x_pct
+no-digest repr_mlp_ranknet__x_pct_scaled
+no-digest repr_mlp_soft_spearman__x_int
+no-digest repr_mlp_soft_spearman__x_pct
+no-digest repr_mlp_soft_spearman__x_pct_scaled
+no-digest repr_xgb_ranknet__x_int
+no-digest repr_xgb_ranknet__x_pct

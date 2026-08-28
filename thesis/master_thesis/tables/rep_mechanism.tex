@@ -1,0 +1,20 @@
+\begin{table}[!htbp]
+\centering
+\caption[Representation mechanism diagnostics]{Agreement between the arms, by objective, across the three encodings of \Cref{tab:arms}: percentile (pct), scale-matched (s.m.) and inverse-normal (int). Seed dispersion is the cross-sectional mean of the per-name standard deviation of rank percentile across the five seeds. Score correlation is the mean within-date Spearman correlation between two arms' ensemble scores, reported for each step of \eqref{eq:delta-decomp} and for the total. Overlap is the share of names common to the two arms' long deciles and return correlation is between the monthly series, both for the total contrast at the headline configuration, gross.}
+\label{tab:rep-mechanism}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{\textbf{Seed dispersion}} & \multicolumn{3}{c}{\textbf{Score correlation}} & \multicolumn{2}{c}{\textbf{Total contrast}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}
+\textbf{Objective} & pct & s.m. & int & pct--s.m. & s.m.--int & pct--int & \textbf{Overlap} & \textbf{Ret. corr.} \\
+\midrule
+RankNet         & 0.1254 & 0.1450 & 0.1449 & 0.887 & 0.952 & 0.864 & 0.641 & 0.847 \\
+LambdaRankIC    & 0.1270 & 0.1471 & 0.1463 & 0.887 & 0.948 & 0.862 & 0.643 & 0.839 \\
+Margin ranking  & 0.1235 & 0.1384 & 0.1396 & 0.892 & 0.932 & 0.873 & 0.646 & 0.848 \\
+Soft-Spearman   & 0.1243 & 0.1397 & 0.1398 & 0.857 & 0.931 & 0.832 & 0.605 & 0.857 \\
+RankCosine      & 0.1237 & 0.1396 & 0.1401 & 0.860 & 0.933 & 0.834 & 0.604 & 0.841 \\
+\bottomrule
+\end{tabular}
+\end{table}

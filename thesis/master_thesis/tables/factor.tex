@@ -1,0 +1,30 @@
+\begin{table}[!htbp]
+\centering
+\caption[Factor exposures of the combined book]{Fama--French five-factor plus momentum regressions of the gross long-short monthly series, by objective and arm. Each series is rescaled to $15\%$ annualised volatility before fitting, so the annualised intercept and the loadings are stated on that book. The regression carries all six factors; the table shows the two the chapter argues from, the market because a market-exposure reading turns on it and profitability because it is the largest. $t$-statistics and $R^{2}$ are invariant to the rescaling. Market exposure in disguise would show a large market loading and a null intercept; the pattern is the opposite. $t$-statistics in parentheses; these alphas are unadjusted and are not members of the exploratory family.}
+\label{tab:factor}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Objective} & \textbf{Arm} & \textbf{$\alpha$ p.a.} & \textbf{Mkt-RF} & \textbf{RMW} & \textbf{$R^{2}$} \\
+\midrule
+RankNet           & Percentile      & $+12.29\%$ (3.77) & $+0.101$ (1.55) & $+0.708$ (5.49) & 0.127 \\
+                  & Inverse-normal  & $+18.17\%$ (5.41) & $+0.174$ (3.13) & $+0.895$ (7.21) & 0.178 \\
+\midrule
+LambdaRankIC      & Percentile      & $+13.56\%$ (4.01) & $+0.091$ (1.42) & $+0.670$ (5.18) & 0.110 \\
+                  & Inverse-normal  & $+19.95\%$ (6.01) & $+0.178$ (3.00) & $+0.782$ (6.84) & 0.168 \\
+\midrule
+Margin ranking    & Percentile      & $+13.93\%$ (4.26) & $+0.088$ (1.37) & $+0.805$ (5.65) & 0.168 \\
+                  & Inverse-normal  & $+17.45\%$ (5.14) & $+0.124$ (2.18) & $+0.889$ (7.01) & 0.194 \\
+\midrule
+Soft-Spearman     & Percentile      & $+15.01\%$ (4.54) & $+0.012$ (0.17) & $+0.600$ (4.46) & 0.088 \\
+                  & Inverse-normal  & $+18.51\%$ (6.12) & $+0.050$ (0.89) & $+0.981$ (7.19) & 0.180 \\
+\midrule
+RankCosine        & Percentile      & $+15.64\%$ (4.65) & $+0.020$ (0.28) & $+0.638$ (4.77) & 0.087 \\
+                  & Inverse-normal  & $+18.36\%$ (5.80) & $+0.050$ (0.88) & $+0.927$ (7.01) & 0.162 \\
+\midrule
+Gradient boosting & Percentile      & $+17.39\%$ (5.43) & $+0.084$ (1.28) & $+0.763$ (6.29) & 0.167 \\
+                  & Inverse-normal  & $+17.39\%$ (5.43) & $+0.084$ (1.28) & $+0.763$ (6.29) & 0.167 \\
+\bottomrule
+\end{tabular}
+\end{table}

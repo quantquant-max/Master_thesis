@@ -1,0 +1,21 @@
+\begin{table}[!htbp]
+\centering
+\caption[The benchmark by regime]{Gross and net Sharpe ratio of the momentum benchmark and of the neural family, by the regime partition of \Cref{tab:subperiod-defs}. The neural columns are the equally weighted composite of the five inverse-normal books, the same object and the same figures as \Cref{tab:subperiods}, and not the mean of the five per-objective Sharpe ratios that \Cref{tab:benchmark} reports and that \Cref{sec:rep-pooling} fixes as this thesis's pooled figure. Compositing first diversifies objective-specific noise, worth $+0.12$ of full-sample gross Sharpe ratio ($1.59$ against $1.471$), so the neural side carries a diversification the single fixed rule beside it does not; the two operators differ by less than $0.03$ at the Concentration regime, which is the row \Cref{sec:rob-subperiods} reads. Neither set is tested; both are read for the pattern across regimes.}
+\label{tab:benchmark-regime}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+\textbf{Regime} & \textbf{Window} & \textbf{Mom.\ gross} & \textbf{Mom.\ net} & \textbf{Neural gross} & \textbf{Neural net} \\
+\midrule
+Pre-crisis expansion & 2003--2007 & 0.25 & -0.08 & 1.73 & +0.79 \\
+Global financial crisis and aftermath & 2008--2012 & -0.28 & -0.46 & 2.88 & +2.11 \\
+Low-rate, large-cap growth & 2013--2019 & 0.18 & -0.03 & 1.72 & +1.10 \\
+COVID shock and recovery & 2020--2021 & -0.12 & -0.63 & 1.47 & +1.19 \\
+Inflation and rate shock & 2022 & 1.84 & +1.87 & 2.50 & +1.82 \\
+Concentration & 2023--2025 & 0.51 & +0.47 & 0.08 & -0.27 \\
+\midrule
+Full sample & 2003--2025 & 0.13 & -0.09 & 1.59 & +1.01 \\
+\bottomrule
+\end{tabular}
+\end{table}
